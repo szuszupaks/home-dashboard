@@ -8,34 +8,6 @@ Python/Flask backend, plain HTML/CSS/JavaScript, Docker.
 
 The interface is available in English and Hungarian.
 
-## Screenshots
-
-The pictures show the made-up sample data.
-
-**Home page**
-
-![Home page](docs/screenshots/home-en.webp)
-
-**macOS command simulator**
-
-![macOS command simulator](docs/screenshots/simulator-en.webp)
-
-**Commands**
-
-![Commands](docs/screenshots/scripts-en.webp)
-
-**Image gallery**
-
-![Image gallery](docs/screenshots/gallery-en.webp)
-
-**RustDesk devices**
-
-![RustDesk devices](docs/screenshots/rustdesk-en.webp)
-
-**Hungarian Mac keyboard**
-
-![Hungarian Mac keyboard](docs/screenshots/keyboard-en.webp)
-
 ## Getting started
 
     cp .env.example .env
@@ -61,18 +33,129 @@ see `BIND_ADDRESS` and `DASHBOARD_ORIGINS` in `.env.example`.
 Switch the language with the HU / EN button in the top right corner. Your own data is not translated.
 Server log messages and code comments are in Hungarian.
 
-## Path log (macOS)
+## What's inside
 
-`tools/utvonal.sh` records which folder you are in, together with your note. Run it in the folder you want
-to record:
+The pictures show the made-up sample data.
 
-    /path/to/project/tools/utvonal.sh "My note"
+### Home page
+
+Every part opens from its own card. The last card copies the current date and time, ready for file names.
+
+![Home page](docs/screenshots/home-en.webp)
+
+### Images
+
+Shows the folders in `data/` as a menu: a new folder with pictures appears without any setting. It marks which
+pictures you have already seen.
+
+![Images](docs/screenshots/gallery-en.webp)
+
+### HTML (bookmarks)
+
+Bookmark lists stored in JSON files: search, categories, duplicate search, JSON and CSV export. It can also check
+your GitHub bookmarks for new releases.
+
+![HTML (bookmarks)](docs/screenshots/bookmarks-en.webp)
+
+### Commands
+
+Your own scripts in Mac, Windows and Work groups, with a description. You can edit and copy them; the page does not
+run them.
+
+![Commands](docs/screenshots/scripts-en.webp)
+
+### Paths
+
+Folders you often need on your Mac, NAS and Windows machine, with a note and tags. The path can be copied with one
+click.
+
+![Paths](docs/screenshots/paths-en.webp)
+
+### Files
+
+A viewer for txt, Markdown, Mermaid diagram and HTML files. You can switch between the rendered view and the source.
+
+![Files](docs/screenshots/files-en.webp)
+
+### RustDesk
+
+A list of your machines with RustDesk ID, type, location and IP address. Buttons: connect, ping, Wake-on-LAN, edit,
+delete.
+
+![RustDesk](docs/screenshots/rustdesk-en.webp)
+
+### Installed Programs
+
+What is installed on which machine, where, with a note, tags and an optional picture.
+
+![Installed Programs](docs/screenshots/programs-en.webp)
+
+### Keyboard
+
+A Hungarian Mac keyboard on the screen. It shows what each key types with Shift and Option, and the text can be
+copied.
+
+![Keyboard](docs/screenshots/keyboard-en.webp)
+
+### Mac command simulator
+
+A practice page with three branches; switch between them with the tabs at the top. Nothing runs on your machine,
+the page only shows what would happen.
+
+**1. macOS Terminal:** 20 commands (`mkdir`, `find`, `lsof`, `chmod`, `for`…). While you type, you see the effect on a
+sample file system and an explanation of every option. The steps can be downloaded as a runnable `.command` or `.sh`
+script.
+
+![macOS Terminal branch](docs/screenshots/simulator-en.webp)
+
+**2. Antigravity IDE:** 25 topics about developing with Google's AI editor: development cycle, good prompts, code
+review, slash commands, `@` mentions, `agy` CLI. Every topic has a template you can copy or download.
+
+![Antigravity IDE branch](docs/screenshots/simulator-antigravity-en.webp)
+
+**3. Claude Code:** 11 topics about Anthropic's terminal tool: installation, `CLAUDE.md`, Plan Mode, shortcuts, context,
+`/diff` and `/rewind`, scripting with `claude -p`, permissions.
+
+![Claude Code branch](docs/screenshots/simulator-claude-en.webp)
+
+### Path log and `utvonal.sh` (macOS)
+
+For the question "what was this folder for?". The [`tools/utvonal.sh`](tools/utvonal.sh) script records the folder you
+are in together with your note, and the Path log page shows the records as cards, with a button that copies the `cd`
+command.
+
+![Path log](docs/screenshots/path-log-en.webp)
+
+**1. Record a folder:** go to the folder in Terminal and run the script with a note.
+
+    cd ~/projektek/honlap
+    /path/to/project/tools/utvonal.sh "A honlap forráskódja"
+
+Its output (the messages are in Hungarian):
+
+    Bejegyzés hozzáfűzve: /Users/felhasznalo/Documents/utvonal-naplo.txt
+    Bejegyzés hozzáfűzve: /a/projekt/helye/data/Adatok/txt/utvonal-naplo.txt
+    Finder-megjegyzés hozzáfűzve: /Users/felhasznalo/projektek/honlap
+    Címke a mappán: naplózott
+
+So the note goes to four places: your own log, the dashboard's log, the Finder comment of the folder, and a
+"naplózott" (logged) Finder tag. On first use macOS may ask you to let Terminal control Finder.
+
+**2. Read the notes of a folder:**
+
     /path/to/project/tools/utvonal.sh -l
 
-The first command writes to `~/Documents/utvonal-naplo.txt` and to the dashboard's log, and adds a Finder
-comment and a "naplózott" (logged) tag to the folder. The second one prints the earlier notes of the folder.
-Change the log file locations with the `UTVONAL_OUT` and `UTVONAL_OUT2` environment variables.
-The script's messages are in Hungarian.
+    == /Users/felhasznalo/projektek/honlap
+    -- Napló (/Users/felhasznalo/Documents/utvonal-naplo.txt):
+    2026-01-01 09:00  A honlap forráskódja
+    -- Finder-megjegyzés:
+    2026-01-01 09:00 A honlap forráskódja
+    -- Címkék: naplózott
+
+**3. See them in the browser:** open the Path log card. Notes can be edited there and written back to the file.
+
+The log file locations can be changed with the `UTVONAL_OUT` (own log) and `UTVONAL_OUT2` (dashboard's log) environment
+variables, for example when the dashboard runs on another machine.
 
 ## Tests
 
