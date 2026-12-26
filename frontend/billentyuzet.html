@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virtuális billentyűzet</title>
+<style>
+  :root {
+    --bg: #1b1b1d;
+    --panel: #000;
+    --key: #262626;
+    --key-border: #555;
+    --key-hover: #3a3a3a;
+    --key-active: #4a4a4a;
+    --text: #fff;
+    --muted: #bbb;
+    --mod-on: #a33;
+    --dead: #e8913a;
+    --accent: #4a9eff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .top-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .top-bar a { color: var(--accent); text-decoration: none; }
+  .top-bar h1 { font-size: 20px; margin: 0; flex: 1; }
+  .mode-label { color: var(--muted); font-size: 14px; }
+
+  /* Kimeneti szövegmező */
+  .output-wrap { display: flex; gap: 8px; margin-bottom: 12px; }
+  #output {
+    flex: 1; min-height: 80px; resize: vertical;
+    background: #111; color: var(--text); border: 1px solid var(--key-border);
+    border-radius: 8px; padding: 10px; font-size: 20px; font-family: inherit;
+  }
+  .out-btns { display: flex; flex-direction: column; gap: 6px; }
+  .out-btns button {
+    background: var(--key); color: var(--text); border: 1px solid var(--key-border);
+    border-radius: 6px; padding: 8px 12px; cursor: pointer; font-size: 14px;
+  }
+  .out-btns button:hover { background: var(--key-hover); }
+  #status { color: var(--muted); font-size: 14px; min-height: 20px; margin-bottom: 8px; }
+
+  /* Billentyűzet */
+  .keyboard {
+    background: var(--panel); border-radius: 12px; padding: 10px;
+    max-width: 1100px; margin: 0 auto; user-select: none;
+  }
+  .row { display: flex; gap: 5px; margin-bottom: 5px; }
+  .row:last-child { margin-bottom: 0; }
+  .key {
+    position: relative; flex: 1 1 0; min-width: 0;
+    height: 58px; background: var(--key); border: 2px solid var(--key-border);
+    border-radius: 7px; color: var(--text); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; padding: 0;
+  }
+  .key:hover { background: var(--key-hover); }
+  .key:active, .key.pressed { background: var(--key-active); }
+  .key .small {
+    position: absolute; top: 3px; left: 6px; font-size: 13px; color: var(--muted);
+  }
+  .key.fnrow { height: 46px; font-size: 20px; cursor: default; }
+  .key.fnrow:hover { background: var(--key); }
+  .key.mod { font-size: 22px; }
+  .key.on { border-color: var(--mod-on); }
+  .key.dead { border-color: var(--dead); }
+  .key.w15 { flex-grow: 1.5; }
+  .key.w18 { flex-grow: 1.8; }
+  .key.w13 { flex-grow: 1.3; }
+  .key.w23 { flex-grow: 2.3; }
+  .key.space { flex-grow: 5.3; }
+  .arrows { flex: 3.2 1 0; display: flex; flex-direction: column; gap: 3px; }
+  .arrows .arow { display: flex; gap: 5px; flex: 1; }
+  .arrows .key { height: auto; flex: 1; font-size: 14px; }
+  .arrows .spacer { flex: 1; }
+
+  @media (max-width: 700px) {
+    .key { height: 40px; font-size: 16px; border-radius: 5px; }
+    .key .small { font-size: 9px; left: 3px; }
+    .key.fnrow { display: none; }
+    .row { gap: 3px; }
+  }
+</style>
+  <script src="config.js"></script>
+  <script src="i18n-en.js?v=1"></script>
+  <script src="i18n.js?v=1"></script>
+</head>
+<body>
+
+<div class="top-bar">
+  <a href="index.html">← Főmenü</a>
+  <h1>⌨ Virtuális billentyűzet (Mac – magyar)</h1>
+  <span class="mode-label" id="mode-label">Mód: Alap</span>
+</div>
+
+<div class="output-wrap">
+  <textarea id="output" placeholder="Kattints a billentyűkre…"></textarea>
+  <div class="out-btns">
+    <button id="copy-btn">📋 Másolás</button>
+    <button id="clear-btn">🗑 Törlés</button>
+  </div>
+</div>
+<div id="status"></div>
+
+<div class="keyboard" id="keyboard"></div>
+
+<script>
+// ── Kiosztások a képernyőképek alapján (data/PictureDir/MacKepek/MacBill) ──
+// Sorok: számsor (13), felső betűsor (12), középső (12), alsó (11)
+const LAYOUT = {
+  alap: [
+    ['0','1','2','3','4','5','6','7','8','9','ö','ü','ó'],
+    ['q','w','e','r','t','z','u','i','o','p','ő','ú'],
+    ['a','s','d','f','g','h','j','k','l','é','á','ű'],
+    ['í','y','x','c','v','b','n','m',',','.','-']
+  ],
+  shift: [
+    ['§',"'",'"','+','!','%','/','=','(',')','Ö','Ü','Ó'],
+    ['Q','W','E','R','T','Z','U','I','O','P','Ő','Ú'],
+    ['A','S','D','F','G','H','J','K','L','É','Á','Ű'],
+    ['Í','Y','X','C','V','B','N','M','?',':','_']
+  ],
+  option: [
+    ['¬','&','™','£','$','<','>','{','[',']','}','\\','≠'],
+    ['@','ę','€','¶','†','ź','¨','ˆ','ņ','ļ','¨','~'],
+    ['ą','ß','∂','ń','©','ķ','∆','Ż','•','…','^','`'],
+    ['|','«','»','ć','„','”','~','Ķ','–',';','–']
+  ],
+  shiftOption: [
+    ['•','ŕ','Ř','#','$','ř','Ŗ','ŗ','™','}','°','ī','Ī'],
+    ['Į','Ł','š','®','ś','Ź','†','ť','į','ł','Ý','ý'],
+    ['Ą','ż','Ž','ž','Ū','Õ','Ô','&','Ů','ō','ˇ','Ģ'],
+    ['Ŕ','<','>','©','‚','’','Ų','ų','*','÷','—']
+  ]
+};
+
+// Narancs keretes (dead key) billentyűk módonként: [sor, oszlop]
+const DEAD = {
+  option: [[1,6],[1,7],[3,6],[3,8]],
+  shiftOption: [[2,10]]
+};
+
+const FN_ROW = ['esc','🔅','🔆','▦','🔍','🎤','☾','⏪','⏯','⏩','🔇','🔉','🔊','☰'];
+
+const state = { shift: false, caps: false, option: false, command: false };
+
+function currentMode() {
+  const sh = state.shift || state.caps;
+  if (state.option && sh) return 'shiftOption';
+  if (state.option) return 'option';
+  if (sh) return 'shift';
+  return 'alap';
+}
+
+const MODE_NAMES = { alap: 'Alap', shift: 'Shift', option: 'Option', shiftOption: 'Shift + Option' };
+
+// Kis felirat (bal felső sarok): a shiftelt változat, ha az nem a nagybetűs alak
+function smallLabel(mode, r, c) {
+  if (state.command) return '';
+  let other;
+  if (mode === 'alap') other = LAYOUT.shift[r][c];
+  else if (mode === 'option') other = LAYOUT.shiftOption[r][c];
+  else return '';
+  const main = LAYOUT[mode][r][c];
+  return other === main.toUpperCase() ? '' : other;
+}
+
+const out = document.getElementById('output');
+const statusEl = document.getElementById('status');
+
+function insertText(txt) {
+  const s = out.selectionStart, e = out.selectionEnd;
+  out.value = out.value.slice(0, s) + txt + out.value.slice(e);
+  out.selectionStart = out.selectionEnd = s + txt.length;
+  out.focus();
+}
+
+function backspace() {
+  const s = out.selectionStart, e = out.selectionEnd;
+  if (s !== e) {
+    out.value = out.value.slice(0, s) + out.value.slice(e);
+    out.selectionStart = out.selectionEnd = s;
+  } else if (s > 0) {
+    // Unicode-biztos törlés (pl. emoji / összetett karakter)
+    const before = Array.from(out.value.slice(0, s));
+    before.pop();
+    const nb = before.join('');
+    out.value = nb + out.value.slice(s);
+    out.selectionStart = out.selectionEnd = nb.length;
+  }
+  out.focus();
+}
+
+function moveCaret(dir) {
+  let p = out.selectionStart;
+  if (dir === 'left') p = Math.max(0, p - 1);
+  if (dir === 'right') p = Math.min(out.value.length, p + 1);
+  if (dir === 'up') p = 0;
+  if (dir === 'down') p = out.value.length;
+  out.selectionStart = out.selectionEnd = p;
+  out.focus();
+}
+
+function pressChar(ch) {
+  if (state.command) {
+    statusEl.textContent = 'Billentyűparancs: ⌘ + ' + ch.toUpperCase();
+    state.command = false;
+  } else {
+    insertText(ch);
+    statusEl.textContent = '';
+  }
+  // Shift egyszeri (Caps Lock nem)
+  if (state.shift) state.shift = false;
+  render();
+}
+
+function mkKey(label, cls, onClick, small) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'key' + (cls ? ' ' + cls : '');
+  b.textContent = label;
+  if (small) {
+    const s = document.createElement('span');
+    s.className = 'small';
+    s.textContent = small;
+    b.appendChild(s);
+  }
+  if (onClick) b.addEventListener('mousedown', ev => { ev.preventDefault(); onClick(); });
+  return b;
+}
+
+function render() {
+  const mode = currentMode();
+  const data = LAYOUT[mode];
+  const deadList = state.command ? [] : (DEAD[mode] || []);
+  const isDead = (r, c) => deadList.some(d => d[0] === r && d[1] === c);
+  const kb = document.getElementById('keyboard');
+  kb.innerHTML = '';
+
+  document.getElementById('mode-label').textContent =
+    'Mód: ' + (state.command ? 'Command' : MODE_NAMES[mode]) + (state.caps ? ' (Caps Lock)' : '');
+
+  // Funkció sor (csak megjelenítés)
+  const r0 = document.createElement('div'); r0.className = 'row';
+  FN_ROW.forEach(l => r0.appendChild(mkKey(l, 'fnrow')));
+  kb.appendChild(r0);
+
+  const addChars = (row, r) => data[r].forEach((ch, c) => {
+    row.appendChild(mkKey(ch, isDead(r, c) ? 'dead' : '', () => pressChar(ch), smallLabel(mode, r, c)));
+  });
+
+  // Számsor
+  const r1 = document.createElement('div'); r1.className = 'row';
+  addChars(r1, 0);
+  r1.appendChild(mkKey('⌫', 'mod w15', backspace));
+  kb.appendChild(r1);
+
+  // Felső betűsor
+  const r2 = document.createElement('div'); r2.className = 'row';
+  r2.appendChild(mkKey('⇥', 'mod w15', () => insertText('\t')));
+  addChars(r2, 1);
+  r2.appendChild(mkKey('⏎', 'mod', () => insertText('\n')));
+  kb.appendChild(r2);
+
+  // Középső sor
+  const r3 = document.createElement('div'); r3.className = 'row';
+  r3.appendChild(mkKey('⇪', 'mod w18' + (state.caps ? ' on' : ''), () => { state.caps = !state.caps; render(); }));
+  addChars(r3, 2);
+  r3.appendChild(mkKey('⏎', 'mod w13', () => insertText('\n')));
+  kb.appendChild(r3);
+
+  // Alsó sor
+  const r4 = document.createElement('div'); r4.className = 'row';
+  const shiftCls = 'mod' + (state.shift ? ' on' : '');
+  const toggleShift = () => { state.shift = !state.shift; render(); };
+  r4.appendChild(mkKey('⇧', shiftCls + ' w13', toggleShift));
+  addChars(r4, 3);
+  r4.appendChild(mkKey('⇧', shiftCls + ' w23', toggleShift));
+  kb.appendChild(r4);
+
+  // Módosító sor
+  const r5 = document.createElement('div'); r5.className = 'row';
+  const optCls = 'mod' + (state.option ? ' on' : '');
+  const cmdCls = 'mod w13' + (state.command ? ' on' : '');
+  const toggleOpt = () => { state.option = !state.option; state.command = false; render(); };
+  const toggleCmd = () => { state.command = !state.command; state.option = false; render(); };
+  r5.appendChild(mkKey('fn', 'mod'));
+  r5.appendChild(mkKey('⌃', 'mod'));
+  r5.appendChild(mkKey('⌥', optCls, toggleOpt));
+  r5.appendChild(mkKey('⌘', cmdCls, toggleCmd));
+  r5.appendChild(mkKey('', 'space', () => pressChar(' ')));
+  r5.appendChild(mkKey('⌘', cmdCls, toggleCmd));
+  r5.appendChild(mkKey('⌥', optCls, toggleOpt));
+
+  const arrows = document.createElement('div'); arrows.className = 'arrows';
+  const a1 = document.createElement('div'); a1.className = 'arow';
+  a1.appendChild(Object.assign(document.createElement('div'), { className: 'spacer' }));
+  a1.appendChild(mkKey('▲', '', () => moveCaret('up')));
+  a1.appendChild(Object.assign(document.createElement('div'), { className: 'spacer' }));
+  const a2 = document.createElement('div'); a2.className = 'arow';
+  a2.appendChild(mkKey('◀', '', () => moveCaret('left')));
+  a2.appendChild(mkKey('▼', '', () => moveCaret('down')));
+  a2.appendChild(mkKey('▶', '', () => moveCaret('right')));
+  arrows.appendChild(a1); arrows.appendChild(a2);
+  r5.appendChild(arrows);
+  kb.appendChild(r5);
+}
+
+// ── Másolás (HTTP-n, nem localhost esetén a navigator.clipboard nem elérhető → fallback) ──
+function copyOutput() {
+  const txt = out.value;
+  const done = () => { statusEl.textContent = '✓ Vágólapra másolva'; };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(txt).then(done).catch(fallback);
+  } else {
+    fallback();
+  }
+  function fallback() {
+    out.focus(); out.select();
+    try { document.execCommand('copy'); done(); }
+    catch (e) { statusEl.textContent = 'Másolás sikertelen'; }
+  }
+}
+
+document.getElementById('copy-btn').addEventListener('click', copyOutput);
+document.getElementById('clear-btn').addEventListener('click', () => { out.value = ''; out.focus(); statusEl.textContent = ''; });
+
+render();
+</script>
+</body>
+</html>

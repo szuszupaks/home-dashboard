@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>macOS Parancs Szimulátor &amp; .sh Script Készítő</title>
+  <link rel="stylesheet" href="styles.css?v=5">
+  <script src="../config.js"></script>
+  <script src="js/szotar-en.js?v=6"></script>
+  <script src="../i18n.js?v=2"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Felső fejléc -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="btn btn-primary external-link-btn" href="../index.html" title="Vissza a Home Dashboard kezdőlapjára">← Főmenü</a>
+        <div class="window-dots" aria-hidden="true">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+        </div>
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">&gt;_</span>
+          <div>
+            <h1 id="brand-title">macOS Parancs Szimulátor</h1>
+            <p class="subtitle" id="brand-subtitle">Élő hatás-előnézet &amp; futtatható <code>.sh</code> script készítő</p>
+          </div>
+        </div>
+        <nav class="branch-switcher" role="tablist" aria-label="Oktató ág választása">
+          <button type="button" id="branch-macos" class="branch-tab active" role="tab" aria-selected="true">
+            🖥️ macOS Terminál
+          </button>
+          <button type="button" id="branch-agy" class="branch-tab" role="tab" aria-selected="false">
+            🚀 Antigravity IDE
+          </button>
+          <button type="button" id="branch-claude" class="branch-tab" role="tab" aria-selected="false">
+            🟠 Claude Code
+          </button>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <div class="font-size-control" role="group" aria-label="Betűméret állítása" title="Betűméret állítása (85% – 150%)">
+          <button type="button" id="btn-font-dec" class="font-step-btn" aria-label="Kisebb betűméret" title="Kisebb betűméret">A−</button>
+          <input type="range" id="font-size-slider" class="font-slider" min="85" max="150" step="5" value="100" aria-label="Betűméret csúszka">
+          <button type="button" id="btn-font-inc" class="font-step-btn" aria-label="Nagyobb betűméret" title="Nagyobb betűméret">A+</button>
+          <button type="button" id="btn-font-reset" class="font-pct-btn" title="Visszaállítás 100%-ra">100%</button>
+        </div>
+        <a
+          href="https://www.typescriptlang.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-ghost external-link-btn"
+          title="TypeScript hivatalos oldal megnyitása új lapon (typescriptlang.org)"
+        >
+          <span class="ts-badge" aria-hidden="true">TS</span> TypeScript ↗
+        </a>
+        <div class="cwd-pill" title="Aktuális munkakönyvtár (ahol a scriptet elindítod)">
+          <span class="cwd-label">Indítási mappa:</span>
+          <code id="topbar-cwd">.</code>
+        </div>
+        <button type="button" id="btn-theme" class="btn btn-ghost" title="Világos / Sötét mód váltása" aria-label="Téma váltása">
+          <span id="theme-icon">🌙</span>
+        </button>
+        <button type="button" id="btn-reset-all" class="btn btn-danger-ghost" title="Teljes szimuláció és script törlése">
+          ↺ Alaphelyzet
+        </button>
+      </div>
+    </header>
+
+    <!-- 3 oszlopos fő elrendezés: macOS Terminál ág -->
+    <main class="workspace" id="workspace-macos">
+      <!-- BAL OSZLOP: Parancslista -->
+      <aside class="pane pane-left" aria-label="macOS parancsok listája">
+        <div class="pane-header">
+          <h2>Parancsok</h2>
+          <span class="badge" id="cmd-count">0</span>
+        </div>
+        <div class="search-box">
+          <label for="cmd-search" class="sr-only">Parancs keresése</label>
+          <input type="search" id="cmd-search" placeholder="Keresés (pl. mkdir, mappa)..." autocomplete="off">
+        </div>
+        <div class="category-filters" id="category-filters" role="tablist" aria-label="Kategóriák">
+          <!-- JS tölti fel -->
+        </div>
+        <ul class="command-list" id="command-list" role="listbox" aria-label="Választható macOS parancsok">
+          <!-- JS tölti fel -->
+        </ul>
+      </aside>
+
+      <!-- KÖZÉPSŐ OSZLOP: Fix parancsbeviteli mező + Kapcsolók + Script lépések -->
+      <section class="pane pane-center" aria-label="Parancs szerkesztő és kapcsolók">
+        <!-- FIX PARANCSBEVITELI MEZŐ -->
+        <div class="fixed-command-bar">
+          <div class="command-bar-header">
+            <label for="command-input" class="command-bar-title">
+              Aktív parancs (élő előnézettel)
+            </label>
+            <span class="path-hint" id="path-hint">
+              Relatív út &rarr; az indítási mappában (<code>./</code>) jön létre
+            </span>
+          </div>
+
+          <form id="command-form" class="command-input-wrap" autocomplete="off">
+            <span class="prompt-prefix" id="prompt-prefix" title="Aktuális mappa">./ $</span>
+            <input
+              type="text"
+              id="command-input"
+              class="command-input"
+              value="mkdir -p most"
+              placeholder="Írj be egy parancsot, pl. mkdir -p most"
+              spellcheck="false"
+              autocapitalize="off"
+              autocorrect="off"
+            >
+            <button type="submit" class="btn btn-primary" id="btn-run-add" title="Futtatás a szimulátorban és hozzáadás a .sh scripthez (Enter)">
+              + Hozzáadás
+            </button>
+          </form>
+
+          <!-- Élő elemzés / hiba / gyorsjavítás sáv -->
+          <div id="live-feedback" class="live-feedback" aria-live="polite"></div>
+
+          <!-- Gyors példák a kiválasztott parancshoz -->
+          <div class="quick-examples">
+            <span class="examples-label">Példák:</span>
+            <div id="examples-container" class="examples-chips"></div>
+          </div>
+        </div>
+
+        <!-- GÖRGETHETŐ KÖZÉPSŐ TARTALOM: Parancs leírás, kapcsolók, script sorrend -->
+        <div class="center-scroll">
+          <!-- Kiválasztott parancs részletei & kapcsolók -->
+          <article class="card command-details-card" id="command-details">
+            <div class="card-header">
+              <div class="cmd-title-row">
+                <code class="cmd-hero-name" id="detail-name">mkdir</code>
+                <span class="cmd-bsd-tag" id="detail-origin">macOS BSD</span>
+              </div>
+              <p class="cmd-summary" id="detail-summary"></p>
+            </div>
+
+            <div class="syntax-box">
+              <span class="syntax-label">Szintaxis:</span>
+              <code id="detail-syntax"></code>
+            </div>
+
+            <div class="flags-section">
+              <div class="section-head">
+                <h3>Elérhető kapcsolók <span class="badge" id="detail-flag-count">0</span></h3>
+                <span class="hint-text">Kattints a kapcsolókra a fenti mező módosításához</span>
+              </div>
+              <div id="flags-list" class="flags-list">
+                <!-- JS tölti fel -->
+              </div>
+            </div>
+
+            <div id="macos-notes" class="macos-notes">
+              <!-- macOS-specifikus tudnivalók -->
+            </div>
+          </article>
+
+          <!-- Összeállított script lépései -->
+          <article class="card script-steps-card">
+            <div class="section-head">
+              <h3>Script lépései <span class="badge" id="steps-count">0</span></h3>
+              <div class="steps-actions">
+                <button type="button" id="btn-undo-step" class="btn btn-small btn-ghost" disabled title="Utolsó lépés visszavonása">
+                  ↶ Vissza
+                </button>
+                <button type="button" id="btn-clear-steps" class="btn btn-small btn-ghost" disabled title="Összes lépés törlése">
+                  Törlés
+                </button>
+              </div>
+            </div>
+            <p class="hint-text" id="steps-empty-hint">
+              Még nincs rögzített parancs. Nyomj <strong>Enter</strong>-t vagy kattints a <strong>+ Hozzáadás</strong> gombra a fenti parancs végrehajtásához!
+            </p>
+            <ol id="steps-list" class="steps-list"></ol>
+          </article>
+        </div>
+      </section>
+
+      <!-- JOBB OSZLOP: Hatás szimuláció (Fájlrendszer + Terminál) & .sh script export -->
+      <section class="pane pane-right" aria-label="Szimulált hatás és .sh script kimenet">
+        <!-- Szimulált fájlrendszer (Hatás nézet) -->
+        <div class="right-panel fs-panel">
+          <div class="pane-header">
+            <div class="header-with-sub">
+              <h2>Szimulált hatás (Fájlrendszer)</h2>
+              <span class="legend">
+                <span class="legend-item"><i class="swatch swatch-preview"></i> Előnézet</span>
+                <span class="legend-item"><i class="swatch swatch-created"></i> Létrehozva</span>
+                <span class="legend-item"><i class="swatch swatch-match"></i> Találat</span>
+                <span class="legend-item"><i class="swatch swatch-removed"></i> Törölve</span>
+              </span>
+            </div>
+            <div class="fs-controls">
+              <label class="toggle-inline" title="Rejtett (. kezdetű) fájlok mutatása">
+                <input type="checkbox" id="toggle-hidden" checked>
+                <span>Rejtett</span>
+              </label>
+              <label class="toggle-inline" title="Jogosultságok (rwx / oktális) mutatása">
+                <input type="checkbox" id="toggle-perms" checked>
+                <span>Jogosultság</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="fs-root-bar">
+            <span class="fs-root-label">Aktív hely:</span>
+            <code id="fs-current-path">/Users/felhasznalo/inditasi_mappa</code>
+            <span class="fs-relative-badge" id="fs-relative-badge">./ (ahol elindítod)</span>
+          </div>
+
+          <div class="fs-tree-container" id="fs-tree" role="tree" aria-label="Szimulált mappaszerkezet">
+            <!-- JS rendereli -->
+          </div>
+        </div>
+
+        <!-- Szimulált Terminál kimenet -->
+        <div class="right-panel terminal-panel">
+          <div class="pane-header compact">
+            <h2>Terminál kimenet</h2>
+            <span class="exit-badge" id="terminal-exit">exit: 0</span>
+          </div>
+          <pre class="terminal-output" id="terminal-output" aria-live="polite"></pre>
+        </div>
+
+        <!-- Generált .sh Script -->
+        <div class="right-panel script-panel">
+          <div class="pane-header compact">
+            <div class="script-title-wrap">
+              <h2>Generált script</h2>
+              <input type="text" id="script-filename" class="filename-input" value="parancsok.command" aria-label="Script fájlneve">
+            </div>
+            <div class="script-export-btns">
+              <button type="button" id="btn-test-command" class="btn btn-small btn-primary" title="Terminálba illeszthető parancsot másol: az Asztalon, a parancs-teszt mappában létrehozza a futtatható .command fájlt">
+                🧪 Teszt .command
+              </button>
+              <button type="button" id="btn-copy-script" class="btn btn-small btn-secondary">
+                📋 Másolás
+              </button>
+              <button type="button" id="btn-download-sh" class="btn btn-small btn-secondary">
+                ⬇ Letöltés
+              </button>
+            </div>
+          </div>
+
+          <div class="script-options">
+            <label class="option-select">
+              <span>Formátum:</span>
+              <select id="opt-format">
+                <option value="command" selected>.command (dupla kattintás)</option>
+                <option value="sh">.sh</option>
+              </select>
+            </label>
+            <label class="option-select">
+              <span>Shell:</span>
+              <select id="opt-shell">
+                <option value="/bin/zsh" selected>#!/bin/zsh (macOS alapért.)</option>
+                <option value="/bin/bash">#!/bin/bash</option>
+                <option value="/bin/sh">#!/bin/sh (POSIX)</option>
+              </select>
+            </label>
+            <label class="toggle-inline" title="Leállítja a scriptet az első hibánál (set -e)">
+              <input type="checkbox" id="opt-set-e" checked>
+              <span>set -e</span>
+            </label>
+            <label class="toggle-inline" title="Ha be van kapcsolva, mindig a script saját mappájában hozza létre (pl. dupla kattintásnál is). Kikapcsolva ott, ahonnan a terminálban elindítod ($PWD).">
+              <input type="checkbox" id="opt-script-dir">
+              <span>Script saját mappájában</span>
+            </label>
+            <label class="toggle-inline" title="Kommentek hozzáadása a generált scripthez">
+              <input type="checkbox" id="opt-comments" checked>
+              <span>Kommentek</span>
+            </label>
+          </div>
+
+          <pre class="script-code" id="script-code"></pre>
+
+          <div class="script-run-tip">
+            <span>Futtatás macOS Terminálban:</span>
+            <code id="run-tip-cmd">/bin/zsh ~/Downloads/parancsok.command</code>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 3 oszlopos fő elrendezés: Antigravity IDE Oktató ág -->
+    <main class="workspace" id="workspace-agy" hidden>
+      <!-- BAL OSZLOP: Antigravity témakörök és parancsok -->
+      <aside class="pane pane-left" aria-label="Antigravity IDE parancsok és funkciók listája">
+        <div class="pane-header">
+          <h2>Antigravity IDE</h2>
+          <span class="badge" id="agy-topic-count">0</span>
+        </div>
+        <div class="search-box">
+          <label for="agy-search" class="sr-only">Antigravity témakör keresése</label>
+          <input type="search" id="agy-search" placeholder="Keresés (pl. /plan, Tab, MCP, agy)..." autocomplete="off">
+        </div>
+        <div class="category-filters" id="agy-category-filters" role="tablist" aria-label="Antigravity kategóriák"></div>
+        <ul class="command-list" id="agy-topic-list" role="listbox" aria-label="Választható Antigravity parancsok"></ul>
+      </aside>
+
+      <!-- KÖZÉPSŐ OSZLOP: Fix parancs/prompt mező + Leírás & Minták + Saját puska -->
+      <section class="pane pane-center" aria-label="Antigravity parancs gyakorló">
+        <div class="fixed-command-bar">
+          <div class="command-bar-header">
+            <label for="agy-command-input" class="command-bar-title">
+              Antigravity parancs / prompt (élő szimulációval)
+            </label>
+            <span class="path-hint">
+              Írj <code>/plan</code>, <code>@fájl</code>, <code>⌘+I</code> vagy <code>agy</code> parancsot!
+            </span>
+          </div>
+
+          <form id="agy-command-form" class="command-input-wrap" autocomplete="off">
+            <span class="prompt-prefix agy-prefix" title="Antigravity IDE">AGY &gt;</span>
+            <input
+              type="text"
+              id="agy-command-input"
+              class="command-input"
+              placeholder="Pl. /plan @index.html Adj hozzá új funkciót"
+              spellcheck="false"
+              autocapitalize="off"
+              autocorrect="off"
+            >
+            <button type="submit" class="btn btn-primary" title="Mentés a saját Antigravity puskádba (Enter)">
+              + Mentés
+            </button>
+          </form>
+
+          <div id="agy-live-feedback" class="live-feedback" aria-live="polite"></div>
+
+          <div class="quick-examples">
+            <span class="examples-label">Példák:</span>
+            <div id="agy-examples-container" class="examples-chips"></div>
+          </div>
+        </div>
+
+        <div class="center-scroll">
+          <article class="card command-details-card">
+            <div class="card-header">
+              <div class="cmd-title-row">
+                <code class="cmd-hero-name" id="agy-detail-name">/plan</code>
+                <span class="cmd-bsd-tag" id="agy-detail-origin">Antigravity IDE</span>
+              </div>
+              <p class="cmd-summary" id="agy-detail-summary"></p>
+            </div>
+
+            <div class="syntax-box">
+              <span class="syntax-label">Használat:</span>
+              <code id="agy-detail-syntax"></code>
+            </div>
+
+            <div id="agy-shortcuts-box" class="shortcuts-bar" style="display:none;"></div>
+
+            <div class="flags-section">
+              <div class="section-head">
+                <h3>Módok &amp; használati minták <span class="badge" id="agy-mod-count">0</span></h3>
+                <span class="hint-text">Kattints bármelyikre a kipróbáláshoz</span>
+              </div>
+              <div id="agy-modifiers-list" class="flags-list"></div>
+            </div>
+
+            <div id="agy-tips-box" class="macos-notes"></div>
+          </article>
+
+          <article class="card script-steps-card">
+            <div class="section-head">
+              <h3>Saját Antigravity puskám <span class="badge" id="agy-saved-count">0</span></h3>
+              <div class="steps-actions">
+                <button type="button" id="agy-btn-undo" class="btn btn-small btn-ghost" disabled>↶ Vissza</button>
+                <button type="button" id="agy-btn-clear" class="btn btn-small btn-ghost" disabled>Törlés</button>
+              </div>
+            </div>
+            <p class="hint-text" id="agy-saved-empty-hint">
+              Gyűjtsd össze a kedvenc <code>/plan</code>, <code>/learn</code>, <code>@fájl</code> vagy <code>agy</code> parancsaidat a <strong>+ Mentés</strong> gombbal, és exportáld egy fájlba!
+            </p>
+            <ol id="agy-saved-list" class="steps-list"></ol>
+          </article>
+        </div>
+      </section>
+
+      <!-- JOBB OSZLOP: Szimulált Antigravity IDE hatás + Háttérnapló + Kész sablon/export -->
+      <section class="pane pane-right" aria-label="Szimulált Antigravity IDE hatás és export">
+        <div class="right-panel fs-panel">
+          <div class="pane-header compact">
+            <h2>Szimulált Antigravity IDE hatás</h2>
+            <span class="fs-relative-badge" id="agy-sim-surface">Antigravity IDE</span>
+          </div>
+          <div class="fs-tree-container agy-stage-container" id="agy-sim-stage"></div>
+        </div>
+
+        <div class="right-panel terminal-panel">
+          <div class="pane-header compact">
+            <h2>Mi történik a háttérben?</h2>
+            <span class="exit-badge">élő folyamat</span>
+          </div>
+          <pre class="terminal-output" id="agy-log-output" aria-live="polite"></pre>
+        </div>
+
+        <div class="right-panel script-panel">
+          <div class="pane-header compact">
+            <div class="script-title-wrap">
+              <h2>Kész sablon / Export</h2>
+              <span class="badge" id="agy-export-filename">GEMINI.md</span>
+            </div>
+            <div class="script-export-btns">
+              <button type="button" id="agy-btn-copy" class="btn btn-small btn-secondary">📋 Másolás</button>
+              <button type="button" id="agy-btn-download" class="btn btn-small btn-primary">⬇ Letöltés</button>
+            </div>
+          </div>
+          <pre class="script-code" id="agy-export-code"></pre>
+          <div class="script-run-tip">
+            <span id="agy-export-tip">Másold be közvetlenül az Antigravity IDE-be!</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 3 oszlopos fő elrendezés: Claude Code Oktató ág -->
+    <main class="workspace" id="workspace-claude" hidden>
+      <!-- BAL OSZLOP: Claude Code témakörök -->
+      <aside class="pane pane-left" aria-label="Claude Code oktató témakörök listája">
+        <div class="pane-header">
+          <h2>Claude Code</h2>
+          <span class="badge" id="cc-topic-count">0</span>
+        </div>
+        <div class="search-box">
+          <label for="cc-search" class="sr-only">Claude Code témakör keresése</label>
+          <input type="search" id="cc-search" placeholder="Keresés (pl. /plan, CLAUDE.md, !, -p)..." autocomplete="off">
+        </div>
+        <div class="category-filters" id="cc-category-filters" role="tablist" aria-label="Claude Code kategóriák"></div>
+        <ul class="command-list" id="cc-topic-list" role="listbox" aria-label="Választható Claude Code témakörök"></ul>
+      </aside>
+
+      <!-- KÖZÉPSŐ OSZLOP: Fix Claude Code parancs/prompt mező + Leírás & Minták + Saját puska -->
+      <section class="pane pane-center" aria-label="Claude Code parancs gyakorló">
+        <div class="fixed-command-bar">
+          <div class="command-bar-header">
+            <label for="cc-command-input" class="command-bar-title">
+              Claude Code parancs / prompt (élő TUI előnézettel)
+            </label>
+            <span class="path-hint">
+              Írj <code>claude</code>, <code>/init</code>, <code>/plan</code>, <code>!parancs</code> vagy <code>@fájl</code> parancsot!
+            </span>
+          </div>
+
+          <form id="cc-command-form" class="command-input-wrap" autocomplete="off">
+            <span class="prompt-prefix cc-prefix" title="Claude Code CLI">claude &gt;</span>
+            <input
+              type="text"
+              id="cc-command-input"
+              class="command-input"
+              placeholder="Pl. /plan @js/app.js Tervezd meg az új funkciót"
+              spellcheck="false"
+              autocapitalize="off"
+              autocorrect="off"
+            >
+            <button type="submit" class="btn btn-primary" title="Mentés a saját Claude Code puskádba (Enter)">
+              + Mentés
+            </button>
+          </form>
+
+          <div id="cc-live-feedback" class="live-feedback" aria-live="polite"></div>
+
+          <div class="quick-examples">
+            <span class="examples-label">Példák:</span>
+            <div id="cc-examples-container" class="examples-chips"></div>
+          </div>
+        </div>
+
+        <div class="center-scroll">
+          <article class="card command-details-card">
+            <div class="card-header">
+              <div class="cmd-title-row">
+                <code class="cmd-hero-name" id="cc-detail-name">1. Telepítés &amp; Belépés</code>
+                <span class="cmd-bsd-tag" id="cc-detail-origin">Claude Code CLI</span>
+              </div>
+              <p class="cmd-summary" id="cc-detail-summary"></p>
+            </div>
+
+            <div class="syntax-box">
+              <span class="syntax-label">Használat:</span>
+              <code id="cc-detail-syntax"></code>
+            </div>
+
+            <div id="cc-shortcuts-box" class="shortcuts-bar" style="display:none;"></div>
+
+            <div class="flags-section">
+              <div class="section-head">
+                <h3>Lépések &amp; használati minták <span class="badge" id="cc-mod-count">0</span></h3>
+                <span class="hint-text">Kattints bármelyikre a kipróbáláshoz</span>
+              </div>
+              <div id="cc-modifiers-list" class="flags-list"></div>
+            </div>
+
+            <div id="cc-tips-box" class="macos-notes"></div>
+          </article>
+
+          <article class="card script-steps-card">
+            <div class="section-head">
+              <h3>Saját Claude Code puskám <span class="badge" id="cc-saved-count">0</span></h3>
+              <div class="steps-actions">
+                <button type="button" id="cc-btn-undo" class="btn btn-small btn-ghost" disabled>↶ Vissza</button>
+                <button type="button" id="cc-btn-clear" class="btn btn-small btn-ghost" disabled>Törlés</button>
+              </div>
+            </div>
+            <p class="hint-text" id="cc-saved-empty-hint">
+              Gyűjtsd össze a kedvenc <code>claude</code>, <code>/init</code>, <code>/plan</code> és <code>!parancs</code> soraidat a <strong>+ Mentés</strong> gombbal!
+            </p>
+            <ol id="cc-saved-list" class="steps-list"></ol>
+          </article>
+        </div>
+      </section>
+
+      <!-- JOBB OSZLOP: Szimulált Claude Code TUI + Háttérnapló + Kész sablon/export -->
+      <section class="pane pane-right" aria-label="Szimulált Claude Code hatás és export">
+        <div class="right-panel fs-panel">
+          <div class="pane-header compact">
+            <h2>Szimulált Claude Code hatás</h2>
+            <span class="fs-relative-badge" id="cc-sim-surface">Claude Code TUI</span>
+          </div>
+          <div class="fs-tree-container agy-stage-container" id="cc-sim-stage"></div>
+        </div>
+
+        <div class="right-panel terminal-panel">
+          <div class="pane-header compact">
+            <h2>Mi történik a háttérben?</h2>
+            <span class="exit-badge">élő folyamat</span>
+          </div>
+          <pre class="terminal-output" id="cc-log-output" aria-live="polite"></pre>
+        </div>
+
+        <div class="right-panel script-panel">
+          <div class="pane-header compact">
+            <div class="script-title-wrap">
+              <h2>Kész sablon / Export</h2>
+              <span class="badge" id="cc-export-filename">CLAUDE.md</span>
+            </div>
+            <div class="script-export-btns">
+              <button type="button" id="cc-btn-copy" class="btn btn-small btn-secondary">📋 Másolás</button>
+              <button type="button" id="cc-btn-download" class="btn btn-small btn-primary">⬇ Letöltés</button>
+            </div>
+          </div>
+          <pre class="script-code" id="cc-export-code"></pre>
+          <div class="script-run-tip">
+            <span id="cc-export-tip">Másold be macOS Terminálba vagy a projekt gyökerébe!</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast értesítés -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script defer src="js/commands.js?v=5"></script>
+  <script defer src="js/simulator.js?v=5"></script>
+  <script defer src="js/antigravity-data.js?v=5"></script>
+  <script defer src="js/claude-data.js?v=5"></script>
+  <script defer src="js/forditas.js?v=6"></script>
+  <script defer src="js/app.js?v=6"></script>
+  <script defer src="js/antigravity-mode.js?v=6"></script>
+  <script defer src="js/claude-mode.js?v=6"></script>
+</body>
+</html>

@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSON Adatszerkesztő – Home Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:       #0f1117;
+      --surface:  #1a1d27;
+      --surface2: #22263a;
+      --border:   #2e3250;
+      --accent:   #6c63ff;
+      --accent2:  #a78bfa;
+      --green:    #22c55e;
+      --red:      #ef4444;
+      --yellow:   #f59e0b;
+      --text:     #e2e8f0;
+      --muted:    #8892b0;
+      --radius:   8px;
+      --table-font: 0.85rem;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ── */
+    header {
+      height: 52px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 12px rgba(0,0,0,.35);
+      z-index: 100;
+    }
+    .app-title {
+      font-weight: 700;
+      font-size: 1.05em;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+    .header-nav { display: flex; align-items: center; gap: 4px; flex: 1; }
+    .nav-tab {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 14px; border-radius: var(--radius); font-size: .85em;
+      font-weight: 600; cursor: pointer; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-family: inherit;
+      text-decoration: none; transition: all .15s; white-space: nowrap;
+    }
+    .nav-tab:hover { background: var(--surface2); color: var(--text); border-color: var(--border); }
+    .nav-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .header-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    .icon-btn {
+      cursor: pointer; border: none; background: transparent; color: var(--muted);
+      font-size: 1.1em; padding: 4px 8px; border-radius: 6px; transition: all .15s; font-family: inherit;
+    }
+    .icon-btn:hover { background: var(--surface2); color: var(--text); }
+
+    /* ── LAYOUT ── */
+    #app-layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── SIDEBAR ── */
+    #sidebar {
+      width: 240px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: width .25s ease;
+    }
+    #sidebar.collapsed { width: 0; }
+
+    #sidebar-inner {
+      display: flex;
+      flex-direction: column;
+      min-width: 240px;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 10px 12px 8px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .sidebar-title {
+      font-size: .72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .sidebar-search {
+      position: relative;
+    }
+    .sidebar-search input {
+      width: 100%;
+      padding: 6px 8px 6px 28px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: .78rem;
+      outline: none;
+      font-family: inherit;
+    }
+    .sidebar-search input:focus { border-color: var(--accent); }
+    .sidebar-search .icon {
+      position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); font-size: .78rem; pointer-events: none;
+    }
+
+    #file-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 6px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: .85em;
+      transition: background .12s;
+      margin-bottom: 1px;
+      color: var(--text);
+    }
+    .file-item:hover { background: var(--surface2); }
+    .file-item.active { background: var(--accent); color: #fff; }
+    .file-item .fname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-item .fcount {
+      font-size: .7em;
+      border-radius: 10px;
+      padding: 1px 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .file-item.active .fcount {
+      background: rgba(255,255,255,.15);
+      border-color: rgba(255,255,255,.2);
+      color: #fff;
+    }
+
+    .sidebar-footer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      gap: 6px;
+    }
+
+    /* ── CONTENT ── */
+    #content-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Welcome screen */
+    #welcome-screen {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .welcome-inner { text-align: center; color: var(--muted); }
+    .welcome-icon { font-size: 3.5em; margin-bottom: 14px; }
+    .welcome-inner h2 { font-size: 1.1em; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+
+    /* Toolbar */
+    #toolbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .gallery-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px 6px;
+      flex-shrink: 0;
+    }
+    #current-file-title {
+      font-size: 1em;
+      font-weight: 700;
+      color: var(--text);
+    }
+    #item-count-badge {
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    .search-wrap { position: relative; flex: 1; min-width: 180px; max-width: 340px; }
+    .search-wrap input {
+      width: 100%;
+      padding: 7px 10px 7px 30px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: .82rem;
+      outline: none;
+      font-family: inherit;
+      transition: border-color .15s;
+    }
+    .search-wrap input:focus { border-color: var(--accent); }
+    .search-wrap .icon {
+      position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); font-size: .82rem;
+    }
+    select {
+      padding: 7px 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: .82rem;
+      outline: none;
+      font-family: inherit;
+      max-width: 180px;
+    }
+    select:focus { border-color: var(--accent); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: var(--radius); font-size: .82rem;
+      font-weight: 500; cursor: pointer; border: none;
+      font-family: inherit; transition: all .15s; white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #7c73ff; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-success:hover { background: #16a34a; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--border); }
+    .btn-warn { background: var(--yellow); color: #1a1a1a; }
+    .btn-sm { padding: 4px 10px; font-size: .75rem; }
+
+    /* Table */
+    .table-wrap { flex: 1; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      text-align: left; padding: 9px 12px; font-size: .72rem;
+      color: var(--muted); text-transform: uppercase; letter-spacing: .07em;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 5; cursor: pointer; user-select: none;
+      white-space: nowrap;
+    }
+    thead th:hover { color: var(--accent2); }
+    thead th.sorted { color: var(--accent2); }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+    tbody tr:hover { background: var(--surface2); }
+    tbody td { padding: 8px 12px; font-size: var(--table-font); vertical-align: middle; }
+
+    .td-id { color: var(--muted); font-size: .75rem; width: 36px; }
+    .td-title { font-weight: 500; max-width: 260px; }
+    .td-url a {
+      color: var(--accent2); text-decoration: none;
+      display: block; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; max-width: 220px;
+    }
+    .td-url a:hover { text-decoration: underline; }
+    .cat-pill {
+      display: inline-block; padding: 2px 9px; border-radius: 14px;
+      font-size: .72rem; font-weight: 600; white-space: nowrap;
+    }
+    .td-actions { width: 80px; white-space: nowrap; }
+    .btn-edit {
+      padding: 3px 8px; border-radius: 6px; font-size: .72rem;
+      cursor: pointer; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--accent2);
+      margin-right: 3px; font-family: inherit;
+    }
+    .btn-edit:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-del {
+      padding: 3px 7px; border-radius: 6px; font-size: .72rem;
+      cursor: pointer; border: 1px solid transparent;
+      background: transparent; color: var(--red); font-family: inherit;
+    }
+    .btn-del:hover { background: var(--red); color: #fff; }
+
+    /* Pagination */
+    .pagination {
+      display: flex; align-items: center; gap: 5px;
+      padding: 10px 16px; border-bottom: 1px solid var(--border);
+      background: var(--surface); flex-wrap: wrap; flex-shrink: 0;
+    }
+    .page-btn {
+      width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--text); font-size: .78rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: all .12s; font-family: inherit;
+    }
+    .page-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .page-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .page-info { color: var(--muted); font-size: .78rem; margin-left: auto; }
+
+    /* Modal */
+    .modal-bg {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.65); z-index: 200;
+      align-items: center; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 26px 28px; width: 500px; max-width: 96vw;
+      box-shadow: 0 24px 80px rgba(0,0,0,.55);
+      animation: popIn .18s ease;
+      max-height: 90vh; overflow-y: auto;
+    }
+    @keyframes popIn { from { transform: scale(.93); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal h2 { font-size: 1rem; margin-bottom: 18px; color: var(--accent2); font-weight: 600; }
+    .form-row { margin-bottom: 14px; }
+    .form-row label { display: block; font-size: .78rem; color: var(--muted); margin-bottom: 5px; }
+    .form-row input, .form-row select, .form-row textarea {
+      width: 100%; padding: 8px 10px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text); font-size: .85rem;
+      outline: none; font-family: inherit;
+    }
+    .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+      border-color: var(--accent);
+    }
+    .form-row textarea { resize: vertical; min-height: 60px; }
+    .form-row-2 { display: flex; gap: 12px; }
+    .form-row-2 .form-row { flex: 1; }
+    .new-cat-row {
+      display: flex; gap: 6px; margin-top: 6px;
+    }
+    .new-cat-row input {
+      flex: 1; padding: 6px 8px; font-size: .78rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; color: var(--text); font-family: inherit; outline: none;
+    }
+    .new-cat-row input:focus { border-color: var(--accent); }
+    .new-cat-badge {
+      font-size: .7rem; background: #1e3a1e; color: var(--green);
+      border: 1px solid #22c55e44; border-radius: 5px;
+      padding: 2px 7px; display: inline-flex; align-items: center;
+    }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+
+    /* Időjárás widget téma-illesztés */
+    #weather-widget {
+      --ww-bg: var(--surface2);
+      --ww-border: var(--border);
+      --ww-text: var(--text);
+      --ww-accent: var(--accent2);
+      --ww-muted: var(--muted);
+    }
+
+/* Toast */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 999;
+      padding: 11px 18px; border-radius: 10px; font-size: .85rem; font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,.5);
+      transform: translateY(80px); opacity: 0;
+      transition: all .25s ease; pointer-events: none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.ok { background: var(--green); color: #fff; }
+    #toast.err { background: var(--red); color: #fff; }
+    #toast.warn { background: var(--yellow); color: #1a1a1a; }
+
+    /* Empty state */
+    .empty-row td { text-align: center; padding: 40px; color: var(--muted); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3e4270; }
+
+    .hidden { display: none !important; }
+
+    .ver-badge { cursor: help; margin-left: 4px; font-size: .8rem; }
+    /* GitHub-kiadásfigyelő */
+    .rel-badge { margin-left: 6px; font-size: .72rem; white-space: nowrap; text-decoration: none;
+                 background: #14532d; color: #86efac; padding: 1px 6px; border-radius: 8px; }
+    .rel-badge:hover { background: #166534; }
+    .mac-badge { margin-left: 6px; font-size: .72rem; white-space: nowrap; color: var(--accent2); cursor: help; }
+    .rel-err { margin-left: 6px; font-size: .72rem; opacity: .5; cursor: help; }
+    .rel-filter { display: flex; align-items: center; gap: 4px; font-size: .78rem; white-space: nowrap; color: var(--muted); }
+    body.gh-rel-running .btn-edit, body.gh-rel-running .btn-del,
+    body.gh-rel-running button[onclick="openAddModal()"], body.gh-rel-running #saveBtn {
+      pointer-events: none; opacity: .4;
+    }
+  </style>
+  <script src="config.js"></script>
+  <script src="i18n-en.js?v=1"></script>
+  <script src="i18n.js?v=1"></script>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <button onclick="toggleSidebar()" class="icon-btn" title="Oldalsáv be/ki">☰</button>
+  <a href="index.html" class="icon-btn" title="Főoldal">←</a>
+  <span class="app-title">Home Dashboard</span>
+  <nav class="header-nav">
+    <a href="index.html" class="nav-tab">🖼 Képek</a>
+    <a href="jsoneditor.html" class="nav-tab active">🔗 HTML</a>
+    <a href="parancsok.html" class="nav-tab">⌨ Parancsok</a>
+    <a href="parancsok.html?mode=paths" class="nav-tab">📁 Útvonalak</a>
+  </nav>
+  <div id="weather-widget" data-weather="47.4979,19.0402" data-weather-refresh="15"></div>
+  <div class="header-right">
+    <button onclick="location.href='admin-categories.html'" class="btn btn-ghost btn-sm" title="Kategória admin">⚙ Kategóriák</button>
+    <button onclick="exportJSON()" class="btn btn-ghost btn-sm">⬇ JSON</button>
+    <button onclick="exportCSV()" class="btn btn-ghost btn-sm">⬇ CSV</button>
+    <button onclick="saveAll()" id="saveBtn" class="btn btn-warn btn-sm hidden">💾 Mentés</button>
+    <button onclick="openGlobalDupModal()" class="btn btn-warn btn-sm" title="Duplikátumok keresése az összes JSON fájlban">🌐 Összes dup.</button>
+    <button onclick="checkAllGithubReleases()" id="ghRelBtn" class="btn btn-ghost btn-sm" title="GitHub-kiadások ellenőrzése az összes fájlban">🔄 GitHub-kiadások</button>
+    <button onclick="location.href='url-import.html'" class="btn btn-primary btn-sm">⚙️ URL Import</button>
+  </div>
+</header>
+
+<!-- LAYOUT -->
+<div id="app-layout">
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div id="sidebar-inner">
+      <div class="sidebar-header">
+        <div class="sidebar-title">JSON Fájlok</div>
+        <div class="sidebar-search">
+          <span class="icon">🔍</span>
+          <input type="text" id="sidebarSearch" placeholder="Fájl szűrő..." oninput="filterFiles()" />
+        </div>
+      </div>
+      <div id="file-list">
+        <div style="padding:20px 10px;color:var(--muted);font-size:.82rem;">Betöltés...</div>
+      </div>
+      <div class="sidebar-footer">
+        <button onclick="openNewFileModal()" class="btn btn-success btn-sm" style="flex:1;">＋ Új fájl</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CONTENT -->
+  <div id="content-area">
+
+    <!-- Welcome -->
+    <div id="welcome-screen">
+      <div class="welcome-inner">
+        <div class="welcome-icon">🔗</div>
+        <h2>Válassz egy JSON fájlt a bal oldali listából</h2>
+        <p style="font-size:.88em;margin-top:6px;">Kattints egy fájlra a tartalom megjelenítéséhez.</p>
+      </div>
+    </div>
+
+    <!-- File content -->
+    <div id="file-content" class="hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+
+      <!-- Title row -->
+      <div class="gallery-title-row">
+        <span id="current-file-title"></span>
+        <span id="item-count-badge"></span>
+        <div style="margin-left:auto;display:flex;gap:6px;">
+          <button onclick="openDupModal()" class="btn btn-warn btn-sm">🔁 Duplikátumok</button>
+          <button onclick="openAddModal()" class="btn btn-success btn-sm">＋ Új elem</button>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div id="toolbar">
+        <a href="index.html" class="btn btn-ghost btn-sm" style="text-decoration:none;white-space:nowrap;">← Főoldal</a>
+        <div class="search-wrap">
+          <span class="icon">🔍</span>
+          <input id="searchInput" type="text" placeholder="Keresés cím, URL, megjegyzés..." oninput="applyFilters()" />
+        </div>
+        <select id="catFilter" onchange="applyFilters()">
+          <option value="">Összes kategória</option>
+        </select>
+        <select id="catAFilter" onchange="applyFilters()">
+          <option value="">Összes alkat.</option>
+        </select>
+        <label class="rel-filter" title="Csak azok a GitHub-projektek, amelyeknek újabb kiadása van">
+          <input id="relNewerFilter" type="checkbox" onchange="applyFilters()" /> Csak újabb kiadás
+        </label>
+        <div id="paginationBar" class="hidden" style="display:flex;align-items:center;gap:4px;margin-left:auto;">
+          <div id="pageButtons" style="display:flex;gap:4px;"></div>
+          <span class="page-info" id="pageInfo"></span>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrap">
+        <table id="mainTable">
+          <thead>
+            <tr>
+              <th class="td-id" onclick="sortBy('id')">ID <span class="sort-icon">⇅</span></th>
+              <th onclick="sortBy('title')">Cím <span class="sort-icon">⇅</span></th>
+              <th onclick="sortBy('url')">URL <span class="sort-icon">⇅</span></th>
+              <th onclick="sortBy('category')">Kategória <span class="sort-icon">⇅</span></th>
+              <th onclick="sortBy('categoryA')">Alkat. A <span class="sort-icon">⇅</span></th>
+              <th onclick="sortBy('showDate')">Megnézve <span class="sort-icon">⇅</span></th>
+              <th onclick="sortBy('note')">Megjegyzés <span class="sort-icon">⇅</span></th>
+              <th class="td-actions">Műv.</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-bg" id="modalBg" onclick="closeModalOnBg(event)">
+  <div class="modal">
+    <h2 id="modalTitle">➕ Új elem</h2>
+    <div class="form-row">
+      <label>Cím</label>
+      <input id="fTitle" type="text" placeholder="Oldal vagy tartalom neve" />
+    </div>
+    <div class="form-row">
+      <label>URL</label>
+      <input id="fUrl" type="text" placeholder="https://..." />
+    </div>
+    <div class="form-row">
+      <label>Kategória</label>
+      <select id="fCategory" onchange="onCategoryChange()">
+        <option value="">— Válassz —</option>
+      </select>
+      <div class="new-cat-row" id="newCatRow" style="display:none;">
+        <input id="newCatInput" type="text" placeholder="Új kategória neve..." />
+        <span class="new-cat-badge">✨ új</span>
+      </div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-row">
+        <label>Alkat. A</label>
+        <select id="fCategoryA" onchange="onCatAChange()">
+          <option value="">— Válassz —</option>
+        </select>
+        <div class="new-cat-row" id="newCatARow" style="display:none;">
+          <input id="newCatAInput" type="text" placeholder="Új alkat. neve..." />
+          <span class="new-cat-badge">✨ új</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Alkat. B</label>
+        <select id="fCategoryB">
+          <option value="">—</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Megnézve (dátum)</label>
+      <div style="display:flex;gap:8px;">
+        <input id="fShowDate" type="date" style="flex:1;" />
+        <button class="btn btn-ghost btn-sm" onclick="setTodayDate()">📅 Ma</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Megjegyzés</label>
+      <textarea id="fNote" placeholder="Opcionális megjegyzés..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Mégse</button>
+      <button class="btn btn-primary" onclick="saveItem()">Mentés</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW FILE MODAL -->
+<div class="modal-bg" id="newFileBg" onclick="closeNewFileModalOnBg(event)">
+  <div class="modal" style="width:360px;">
+    <h2>📄 Új JSON fájl</h2>
+    <div class="form-row">
+      <label>Fájlnév</label>
+      <input id="newFileName" type="text" placeholder="pl. ios-resources" />
+      <div style="font-size:.72rem;color:var(--muted);margin-top:4px;">.json kiterjesztés automatikus</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeNewFileModal()">Mégse</button>
+      <button class="btn btn-success" onclick="createNewFile()">Létrehozás</button>
+    </div>
+  </div>
+</div>
+
+<!-- GLOBÁLIS DUPLIKÁTUM MODAL (összes fájl) -->
+<div class="modal-bg" id="gdupBg" onclick="closeGlobalDupModalOnBg(event)">
+  <div class="modal" style="width:760px;max-height:85vh;display:flex;flex-direction:column;padding:20px;">
+    <h2>🌐 URL Duplikátumok — összes fájl</h2>
+    <div id="gdupSummary" style="font-size:.82rem;color:var(--muted);margin:8px 0 14px;"></div>
+    <div id="gdupList" style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px;padding-right:4px;"></div>
+    <div class="modal-actions" style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px;">
+      <button class="btn btn-ghost" onclick="closeGlobalDupModal()">Mégse</button>
+      <button class="btn btn-danger" id="gdupDeleteBtn" onclick="deleteGlobalDuplicates()">🗑️ Törlés</button>
+    </div>
+  </div>
+</div>
+
+<!-- DUPLIKÁTUM MODAL -->
+<div class="modal-bg" id="dupBg" onclick="closeDupModalOnBg(event)">
+  <div class="modal" style="width:700px;max-height:82vh;display:flex;flex-direction:column;padding:20px;">
+    <h2>🔁 URL Duplikátumok</h2>
+    <div id="dupSummary" style="font-size:.82rem;color:var(--muted);margin:8px 0 14px;"></div>
+    <div id="dupList" style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px;padding-right:4px;"></div>
+    <div class="modal-actions" style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px;">
+      <button class="btn btn-ghost" onclick="closeDupModal()">Mégse</button>
+      <button class="btn btn-danger" id="dupDeleteBtn" onclick="deleteDuplicates()">🗑️ Törlés</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+const API = window.location.hostname === 'localhost'
+  ? 'http://localhost:5001/api'
+  : '/api';
+
+// ── Állapot ────────────────────────────────────────────────────────────────
+let allFiles = [];
+let filteredFiles = [];
+let allData = [];
+let filtered = [];
+let currentFile = localStorage.getItem('je_file') || '';
+let editId = null;
+let sortKey = 'id';
+let sortAsc = true;
+let page = 1;
+const PAGE_SIZE = 30;
+let categories = { category: [], categoryA: [], categoryB: [] };
+let sidebarOpen = true;
+
+// ── GitHub verzió-check ───────────────────────────────────────────────────
+let ghLatestSha = null;
+let ghLatestDate = null;
+
+async function fetchLatestGithubCommit() {
+  try {
+    const r = await fetch(`${API}/github/latest-commit`);
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (!j.sha) return null;
+    return { sha: j.sha, date: j.date || null };
+  } catch {
+    return null;
+  }
+}
+
+async function ensureGithubVersion() {
+  if (ghLatestSha) return { sha: ghLatestSha, date: ghLatestDate };
+  const v = await fetchLatestGithubCommit();
+  if (v) { ghLatestSha = v.sha; ghLatestDate = v.date; }
+  return v;
+}
+
+// ── GitHub-kiadásfigyelő ────────────────────────────────────────────────────
+// A könyvjelzőben szereplő GitHub-repó hivatalos kiadásait figyeli
+const GH_REL_FIELDS = ['installedDate', 'installedRelease', 'installedReleaseDate', 'latestRelease',
+  'latestReleaseDate', 'latestReleaseUrl', 'releaseCheckedAt', 'releaseStatus', 'installedSource'];
+const GH_NON_OWNERS = new Set(['topics', 'orgs', 'search', 'features', 'sponsors', 'settings',
+  'marketplace', 'apps', 'collections', 'trending', 'login']);
+const GH_PER_PAGE = 100;
+
+function ghToday() {
+  return new Date().toISOString().split('T')[0];
+}
+
+// GitHub URL → 'owner/repo' (kisbetűvel, .git nélkül), vagy null — mint a backend _parse_github_repo
+function ghRepoFromUrl(url) {
+  const m = /^https?:\/\/(?:www\.)?github\.com\/([^/?#]+)\/([^/?#]+)/.exec(url || '');
+  if (!m) return null;
+  const owner = m[1].toLowerCase();
+  let repo = m[2].toLowerCase();
+  if (repo.endsWith('.git')) repo = repo.slice(0, -4);
+  if (GH_NON_OWNERS.has(owner) || !repo) return null;
+  return `${owner}/${repo}`;
+}
+
+// Időtag: meglévő installedDate → showDate → ma
+function ghBaselineDate(item) {
+  if (item.installedDate) return item.installedDate;
+  if (item.showDate) return String(item.showDate).slice(0, 10);
+  return ghToday();
+}
+
+// Az időtag napján legfrissebb kiadás — mint a backend _pick_installed
+function ghPickInstalled(releases, since) {
+  for (const r of releases) {
+    if (r.date.slice(0, 10) <= since) return { tag: r.tag, date: r.date };
+  }
+  if (releases.length >= GH_PER_PAGE) {
+    const last = releases[releases.length - 1];
+    return { tag: last.tag, date: last.date };
+  }
+  return { tag: '', date: '' };
+}
+
+// Egy ellenőrzés eredményének beírása az elembe; az időtagot csak egyszer írja.
+// A kiinduló kiadást akkor is pótolja, ha egy sikertelen lekérés csak az időtagot hagyta meg.
+function ghApplyResult(item, resp, baseline) {
+  if (!item.installedDate || item.installedRelease === undefined) {
+    if (!item.installedDate) item.installedDate = baseline;
+    const inst = ghPickInstalled(resp.releases || [], item.installedDate);
+    item.installedRelease = inst.tag;
+    item.installedReleaseDate = inst.date;
+  }
+  const latest = resp.latest;
+  item.latestRelease = latest ? latest.tag : '';
+  item.latestReleaseDate = latest ? latest.date : '';
+  item.latestReleaseUrl = latest ? latest.url : '';
+  item.releaseCheckedAt = new Date().toISOString();
+  if (!latest) item.releaseStatus = 'no-release';
+  else if (!item.installedRelease ||
+           (item.installedRelease !== latest.tag && latest.date > (item.installedReleaseDate || ''))) {
+    item.releaseStatus = 'newer';
+  } else item.releaseStatus = 'current';
+}
+
+// ── Mac-leltár: a Macen telepített verzió ──
+let ghMacByRepo = new Map();  // 'owner/repo' → leltár-elem
+let ghMacOk = false;          // a leltár megbízhatóan betöltődött (vagy biztosan nincs: 404)
+
+// Ebben a változatban nincs leltár-végpont: a térkép üres marad
+async function ghLoadMac() { ghMacOk = true; }
+
+// Verzió-összevetés: -1/0/1, vagy null ha nem csak pontokkal tagolt egészekből áll
+function ghVersionCompare(a, b) {
+  const parts = v => String(v || '').replace(/^v/i, '').split('.');
+  const pa = parts(a), pb = parts(b);
+  if (![...pa, ...pb].every(x => /^\d+$/.test(x))) return null;
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = Number(pa[i] || 0) - Number(pb[i] || 0);
+    if (d) return d > 0 ? 1 : -1;
+  }
+  return 0;
+}
+
+// A korábban Macről vett kiinduló kiadás törlése (a program eltűnhetett a Macről)
+function ghClearMac(item) {
+  if (item.installedSource !== 'mac') return;
+  delete item.installedSource;
+  delete item.installedRelease;
+  delete item.installedReleaseDate;
+}
+
+// A Macen telepített verzió lesz a kiinduló kiadás; az állapot ehhez hasonlít
+function ghApplyMac(item, prog) {
+  item.installedRelease = prog.version;
+  item.installedReleaseDate = '';
+  item.installedSource = 'mac';
+  if (!item.latestRelease) return;
+  const cmp = ghVersionCompare(item.latestRelease, prog.version);
+  if (cmp === 1) item.releaseStatus = 'newer';
+  else if (cmp === null) {
+    const norm = v => String(v || '').replace(/^v/i, '');
+    item.releaseStatus = norm(item.latestRelease) !== norm(prog.version) ? 'newer' : 'current';
+  } else item.releaseStatus = 'current';
+}
+
+// Egy elem frissítése sikeres kiadás-lekérés után, a Mac-leltár figyelembevételével.
+// Hibás leltárnál a meglévő Mac-alap marad (nem törli egy átmeneti hiba); verzió nélküli program nem alap.
+function ghMacStep(item, data, baseline, prog, macOk) {
+  const keptMac = !macOk && item.installedSource === 'mac' ? item.installedRelease : undefined;
+  if (macOk) ghClearMac(item);
+  ghApplyResult(item, data, baseline);
+  if (macOk && prog && prog.version) ghApplyMac(item, prog);
+  else if (keptMac !== undefined) ghApplyMac(item, { version: keptMac });
+}
+
+// Tömeges ellenőrzés: az összes könyvjelző-fájl összes GitHub-repó eleme, repónként egy hívás
+async function checkAllGithubReleases() {
+  const btn = document.getElementById('ghRelBtn');
+  if (document.body.classList.contains('gh-rel-running')) return;
+  document.body.classList.add('gh-rel-running');
+  btn.disabled = true;
+  const label = btn.textContent;
+  try {
+    await ghLoadMac();  // friss Mac-leltár a kiinduló kiadáshoz
+    // 1. Fájlok betöltése (csak a lista formátumúak)
+    const files = {};
+    for (const f of allFiles) {
+      try {
+        const j = await (await fetch(`${API}/jsondata/${f}`)).json();
+        if (Array.isArray(j.data)) files[f] = j.data;
+      } catch { /* olvashatatlan fájl kihagyva */ }
+    }
+    // 2. Repónkénti csoportosítás
+    const groups = new Map();  // repo -> [{file, item}]
+    for (const [f, items] of Object.entries(files)) {
+      for (const item of items) {
+        const repo = item && ghRepoFromUrl(item.url);
+        if (!repo) continue;
+        if (!groups.has(repo)) groups.set(repo, []);
+        groups.get(repo).push({ file: f, item });
+      }
+    }
+    const repos = [...groups.keys()];
+    const changed = new Set();
+    let done = 0, newer = 0, errors = 0, rateLimited = false;
+    btn.textContent = `🔄 0/${repos.length}`;
+
+    // 3. Ellenőrzés, legfeljebb 4 párhuzamos kéréssel
+    async function worker() {
+      while (repos.length && !rateLimited) {
+        const repo = repos.shift();
+        const entries = groups.get(repo);
+        const since = entries.map(e => ghBaselineDate(e.item)).sort()[0];
+        const res = await ghFetchReleases(repo, since);
+        if (res.status === 429) { rateLimited = true; break; }
+        let repoNewer = false;
+        for (const { file, item } of entries) {
+          if (res.ok) ghMacStep(item, res.data, ghBaselineDate(item), ghMacByRepo.get(repo), ghMacOk);
+          else { item.releaseStatus = 'error'; item.releaseCheckedAt = new Date().toISOString(); }
+          if (item.releaseStatus === 'newer') repoNewer = true;
+          changed.add(file);
+        }
+        if (!res.ok) errors++;
+        else if (repoNewer) newer++;
+        done++;
+        btn.textContent = `🔄 ${done}/${groups.size}`;
+      }
+    }
+    await Promise.all([worker(), worker(), worker(), worker()]);
+
+    // 4. Mentés fájlonként, csak a megváltozottak (friss állapotra fésülve)
+    const { failed } = await ghSaveChecked(files, changed);
+    if (currentFile && changed.has(currentFile)) await loadFile();
+
+    let msg = `${done} projekt ellenőrizve — ${newer}-nél újabb kiadás, ${errors} hiba`;
+    if (rateLimited) msg += '. A GitHub korlátozta a lekérdezést, később futtasd újra';
+    if (failed.length) msg += `. Mentés sikertelen: ${failed.join(', ')}`;
+    toast(msg, rateLimited || failed.length ? 'warn' : 'ok');
+  } catch {
+    toast('Hiba a GitHub-kiadások ellenőrzésekor!', 'err');
+  } finally {
+    btn.textContent = label;
+    btn.disabled = false;
+    document.body.classList.remove('gh-rel-running');
+  }
+}
+
+// Az ellenőrzés eredményét a fájl mentés előtti friss állapotába fésüli (id szerint, csak a
+// kiadás-mezőket), így a futás közbeni törlések és egyéb módosítások nem vesznek el.
+async function ghSaveChecked(files, changed) {
+  const saved = [], failed = [];
+  for (const f of changed) {
+    try {
+      const fresh = (await (await fetch(`${API}/jsondata/${f}`)).json()).data;
+      if (!Array.isArray(fresh)) throw new Error('nem lista');
+      const byId = new Map(files[f].filter(i => i && i.releaseCheckedAt).map(i => [i.id, i]));
+      for (const item of fresh) {
+        const c = byId.get(item.id);
+        if (c && ghRepoFromUrl(c.url) === ghRepoFromUrl(item.url)) {
+          // az ellenőrzött elem kiadás-mezői a mérvadók: ami ott hiányzik (pl. törölt Mac-forrás), itt is törlődik
+          GH_REL_FIELDS.forEach(k => { if (k in c) item[k] = c[k]; else delete item[k]; });
+        }
+      }
+      const r = await fetch(`${API}/jsondata/${f}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(fresh),
+      });
+      (r.ok ? saved : failed).push(f);
+    } catch {
+      failed.push(f);
+    }
+  }
+  return { saved, failed };
+}
+
+async function ghFetchReleases(repo, since) {
+  try {
+    const q = `repo=${encodeURIComponent(repo)}` + (since ? `&since=${encodeURIComponent(since)}` : '');
+    const r = await fetch(`${API}/github/releases?${q}`);
+    const data = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, data };
+  } catch {
+    return { ok: false, status: 0, data: {} };
+  }
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+async function init() {
+  await Promise.all([loadFiles(), loadCategories(), ensureGithubVersion(), ghLoadMac()]);
+  if (currentFile && allFiles.includes(currentFile)) {
+    await selectFile(currentFile);
+  }
+}
+
+// ── Sidebar toggle ─────────────────────────────────────────────────────────
+function toggleSidebar() {
+  sidebarOpen = !sidebarOpen;
+  document.getElementById('sidebar').classList.toggle('collapsed', !sidebarOpen);
+}
+
+// ── Fájlok betöltése ───────────────────────────────────────────────────────
+async function loadFiles() {
+  try {
+    const r = await fetch(`${API}/jsondata/files`);
+    const j = await r.json();
+    allFiles = j.files || [];
+  } catch {
+    allFiles = [];
+  }
+  filteredFiles = [...allFiles];
+  renderFileList();
+}
+
+function filterFiles() {
+  const q = document.getElementById('sidebarSearch').value.toLowerCase();
+  filteredFiles = allFiles.filter(f => f.toLowerCase().includes(q));
+  renderFileList();
+}
+
+function renderFileList() {
+  const list = document.getElementById('file-list');
+  if (!filteredFiles.length) {
+    list.innerHTML = `<div style="padding:16px 10px;color:var(--muted);font-size:.82rem;">Nincs fájl.</div>`;
+    return;
+  }
+  list.innerHTML = filteredFiles.map(f => {
+    const active = f === currentFile;
+    const shortName = f.replace('.json','');
+    return `<div class="file-item ${active ? 'active' : ''}" onclick="selectFile('${f}')">
+      <span class="fname" title="${f}">${shortName}</span>
+      <span class="fcount" id="fcount-${f.replace('.','_')}">—</span>
+    </div>`;
+  }).join('');
+}
+
+async function selectFile(filename) {
+  currentFile = filename;
+  localStorage.setItem('je_file', filename);
+  renderFileList();
+  await loadFile();
+}
+
+// ── Verzió-backfill régi elemekre ───────────────────────────────────────────
+async function backfillCommitStamp() {
+  const missing = allData.filter(i => !i.savedCommitSha);
+  if (!missing.length) return;
+  const ver = await ensureGithubVersion();
+  if (!ver) return;
+  missing.forEach(i => { i.savedCommitSha = ver.sha; i.savedCommitDate = ver.date; });
+  try {
+    await fetch(`${API}/jsondata/${currentFile}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(allData),
+    });
+  } catch {
+    // Backfill csak memóriában maradt — nem blokkoló hiba, a normál mentési flow később úgyis felülírja.
+  }
+}
+
+// ── Fájl betöltése ─────────────────────────────────────────────────────────
+async function loadFile() {
+  if (!currentFile) return;
+  try {
+    const r = await fetch(`${API}/jsondata/${currentFile}`);
+    const j = await r.json();
+    allData = j.data || [];
+    await backfillCommitStamp();
+    // Update count badge in sidebar
+    const el = document.getElementById(`fcount-${currentFile.replace('.','_')}`);
+    if (el) el.textContent = j.count;
+    buildFilters();
+    applyFilters();
+    showFileContent();
+    document.getElementById('saveBtn').classList.remove('hidden');
+    toast(`✅ Betöltve: ${j.count} elem`, 'ok');
+  } catch {
+    toast('Hiba a fájl betöltésekor!', 'err');
+  }
+}
+
+function showFileContent() {
+  document.getElementById('welcome-screen').classList.add('hidden');
+  const fc = document.getElementById('file-content');
+  fc.classList.remove('hidden');
+  fc.style.display = 'flex';
+  document.getElementById('current-file-title').textContent = currentFile.replace('.json','');
+}
+
+// ── Kategóriák ─────────────────────────────────────────────────────────────
+async function loadCategories() {
+  try {
+    const r = await fetch(`${API}/categories`);
+    categories = await r.json();
+  } catch {
+    // fallback
+    categories = {
+      category: ['Swift','SwiftUI','Apple','GitHub','YouTube','StackOverflow','Xcode','PDF','Egyéb'],
+      categoryA: ['Tutorial','Referencia','Videó','Cikk','Alapok','Haladó','Eszköz'],
+      categoryB: []
+    };
+  }
+}
+
+function populateCategorySelects() {
+  const cats = [...new Set([...categories.category, ...allData.map(i=>i.category).filter(Boolean)])].sort();
+  const catsA = [...new Set([...categories.categoryA, ...allData.map(i=>i.categoryA).filter(Boolean)])].sort();
+  const catsB = [...new Set([...categories.categoryB, ...allData.map(i=>i.categoryB).filter(Boolean)])].sort();
+
+  populateSelect('fCategory', cats, true);
+  populateSelect('fCategoryA', catsA, true);
+  populateSelect('fCategoryB', catsB, true);
+}
+
+function populateSelect(id, items, withNew=false) {
+  const el = document.getElementById(id);
+  const prev = el.value;
+  el.innerHTML = '<option value="">— Válassz —</option>';
+  items.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c; opt.textContent = c;
+    el.appendChild(opt);
+  });
+  if (withNew) {
+    const opt = document.createElement('option');
+    opt.value = '__new__'; opt.textContent = '✨ Új kategória...';
+    el.appendChild(opt);
+  }
+  if (prev) el.value = prev;
+}
+
+function onCategoryChange() {
+  const val = document.getElementById('fCategory').value;
+  document.getElementById('newCatRow').style.display = val === '__new__' ? 'flex' : 'none';
+}
+
+function onCatAChange() {
+  const val = document.getElementById('fCategoryA').value;
+  document.getElementById('newCatARow').style.display = val === '__new__' ? 'flex' : 'none';
+}
+
+// ── Szűrők ─────────────────────────────────────────────────────────────────
+function buildFilters() {
+  const cats = ['', ...[...new Set(allData.map(i=>i.category).filter(Boolean))].sort()];
+  const catsA = ['', ...[...new Set(allData.map(i=>i.categoryA).filter(Boolean))].sort()];
+
+  const catFilter = document.getElementById('catFilter');
+  const prevCat = catFilter.value;
+  catFilter.innerHTML = '<option value="">Összes kategória</option>';
+  cats.filter(Boolean).forEach(c => {
+    const o = document.createElement('option');
+    o.value = c; o.textContent = c;
+    catFilter.appendChild(o);
+  });
+  catFilter.value = prevCat;
+
+  const catAFilter = document.getElementById('catAFilter');
+  const prevA = catAFilter.value;
+  catAFilter.innerHTML = '<option value="">Összes alkat.</option>';
+  catsA.filter(Boolean).forEach(c => {
+    const o = document.createElement('option');
+    o.value = c; o.textContent = c;
+    catAFilter.appendChild(o);
+  });
+  catAFilter.value = prevA;
+}
+
+function applyFilters() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const cat = document.getElementById('catFilter').value;
+  const catA = document.getElementById('catAFilter').value;
+  const onlyNewer = document.getElementById('relNewerFilter').checked;
+
+  filtered = allData.filter(item => {
+    if (onlyNewer && item.releaseStatus !== 'newer') return false;
+    const matchCat = !cat || item.category === cat;
+    const matchCatA = !catA || item.categoryA === catA;
+    const matchQ = !q ||
+      (item.title||'').toLowerCase().includes(q) ||
+      (item.url||'').toLowerCase().includes(q) ||
+      (item.note||'').toLowerCase().includes(q);
+    return matchCat && matchCatA && matchQ;
+  });
+
+  filtered.sort((a, b) => {
+    let av = a[sortKey] ?? '', bv = b[sortKey] ?? '';
+    if (typeof av === 'number') return sortAsc ? av-bv : bv-av;
+    return sortAsc ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+  });
+
+  page = 1;
+  render();
+}
+
+function sortBy(key) {
+  if (sortKey === key) sortAsc = !sortAsc;
+  else { sortKey = key; sortAsc = true; }
+  document.querySelectorAll('thead th').forEach(th => th.classList.remove('sorted'));
+  const keyMap = {'id':0,'title':1,'url':2,'category':3,'categoryA':4,'showDate':5,'note':6};
+  const idx = keyMap[key];
+  if (idx !== undefined) document.querySelectorAll('thead th')[idx].classList.add('sorted');
+  applyFilters();
+}
+
+// ── Render ─────────────────────────────────────────────────────────────────
+function render() {
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  page = Math.min(page, totalPages);
+  const start = (page-1)*PAGE_SIZE;
+  const pageData = filtered.slice(start, start+PAGE_SIZE);
+
+  document.getElementById('item-count-badge').textContent =
+    `${total} elem${total !== allData.length ? ` / ${allData.length} összesen` : ''}`;
+
+  const tbody = document.getElementById('tableBody');
+  if (!pageData.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="8">Nincs találat.</td></tr>`;
+    document.getElementById('paginationBar').classList.add('hidden');
+    return;
+  }
+
+  tbody.innerHTML = pageData.map(item => {
+    const catColor = getCatColor(item.category);
+    const urlDisplay = item.url
+      ? `<a href="${escHtml(item.url)}" target="_blank" title="${escHtml(item.url)}" onclick="markViewed(${item.id})">${escHtml(shorten(item.url.replace('https://','').replace('http://',''), 40))}</a>`
+      : `<span style="color:var(--muted);font-size:.75rem;">—</span>`;
+    const subA = item.categoryA
+      ? `<span style="font-size:.72rem;background:#1e3a5f;color:#93c5fd;padding:2px 7px;border-radius:10px;">${escHtml(item.categoryA)}</span>`
+      : '';
+    const dateHtml = item.showDate
+      ? `<span style="font-size:.72rem;color:var(--muted);">${escHtml(item.showDate)}</span>`
+      : `<span style="font-size:.72rem;color:#2e3250;">—</span>`;
+    const versionBadge = (item.savedCommitSha && ghLatestSha && item.savedCommitSha !== ghLatestSha)
+      ? `<span class="ver-badge" title="Mentve: ${escHtml(item.savedCommitSha)} (${escHtml(item.savedCommitDate || '?')}) — Jelenlegi: ${escHtml(ghLatestSha)}">⚠️</span>`
+      : '';
+    const macProg = ghMacByRepo.get(ghRepoFromUrl(item.url));
+    const macBadge = macProg
+      ? `<span class="mac-badge" title="${escHtml(`Telepítve a Macen (${macProg.source})`)}">💻 ${escHtml(macProg.version || '?')}</span>`
+      : '';
+    let relBadge = '';
+    if (item.releaseStatus === 'newer') {
+      const tip = item.installedSource === 'mac'
+        ? `Telepítve a Macen: ${item.installedRelease} → Legújabb: ${item.latestRelease} (${(item.latestReleaseDate || '').slice(0, 10)})`
+        : item.installedRelease
+        ? `Telepítve: ${item.installedRelease} (${(item.installedDate || '?')}) → Legújabb: ${item.latestRelease} (${(item.latestReleaseDate || '').slice(0, 10)})`
+        : `Telepítéskor még nem volt kiadás → Legújabb: ${item.latestRelease} (${(item.latestReleaseDate || '').slice(0, 10)})`;
+      relBadge = `<a class="rel-badge" href="${escHtml(item.latestReleaseUrl || '')}" target="_blank" rel="noopener" title="${escHtml(tip)}">🆕 ${escHtml(item.latestRelease)}</a>`;
+    } else if (item.releaseStatus === 'error') {
+      relBadge = `<span class="rel-err" title="${escHtml('A legutóbbi kiadás-ellenőrzés sikertelen: ' + (item.releaseCheckedAt || ''))}">⚠</span>`;
+    }
+    return `<tr>
+      <td class="td-id">${item.id}${versionBadge}</td>
+      <td class="td-title" style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escHtml(item.title||'')}">${escHtml(item.title||'—')}</td>
+      <td class="td-url">${urlDisplay}${macBadge}${relBadge}</td>
+      <td>${item.category ? `<span class="cat-pill" style="background:${catColor.bg};color:${catColor.fg};">${escHtml(item.category)}</span>` : ''}</td>
+      <td>${subA}</td>
+      <td>${dateHtml}</td>
+      <td style="color:var(--muted);font-size:.78rem;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(item.note||'')}</td>
+      <td class="td-actions">
+        <button class="btn-edit" onclick="openEditModal(${item.id})">✏️</button>
+        <button class="btn-del" onclick="deleteItem(${item.id})">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // Pagination
+  const bar = document.getElementById('paginationBar');
+  bar.classList.toggle('hidden', totalPages <= 1);
+  if (totalPages > 1) {
+    document.getElementById('pageInfo').textContent = `${start+1}–${Math.min(start+PAGE_SIZE,total)} / ${total}`;
+    let html = '';
+    const ps = Math.max(1, page-3), pe = Math.min(totalPages, page+3);
+    if (ps > 1) html += `<button class="page-btn" onclick="goPage(1)">1</button>`;
+    if (ps > 2) html += `<span style="color:var(--muted);padding:0 4px;">…</span>`;
+    for (let p2=ps; p2<=pe; p2++)
+      html += `<button class="page-btn ${p2===page?'active':''}" onclick="goPage(${p2})">${p2}</button>`;
+    if (pe < totalPages-1) html += `<span style="color:var(--muted);padding:0 4px;">…</span>`;
+    if (pe < totalPages) html += `<button class="page-btn" onclick="goPage(${totalPages})">${totalPages}</button>`;
+    document.getElementById('pageButtons').innerHTML = html;
+  }
+}
+
+function goPage(p) { page = p; render(); }
+
+// ── Modal ──────────────────────────────────────────────────────────────────
+function openAddModal() {
+  editId = null;
+  document.getElementById('modalTitle').textContent = '➕ Új elem';
+  document.getElementById('fTitle').value = '';
+  document.getElementById('fUrl').value = '';
+  document.getElementById('fShowDate').value = '';
+  document.getElementById('fNote').value = '';
+  document.getElementById('newCatRow').style.display = 'none';
+  document.getElementById('newCatARow').style.display = 'none';
+  populateCategorySelects();
+  document.getElementById('fCategory').value = '';
+  document.getElementById('fCategoryA').value = '';
+  document.getElementById('fCategoryB').value = '';
+  document.getElementById('modalBg').classList.add('open');
+}
+
+function openEditModal(id) {
+  const item = allData.find(i => i.id === id);
+  if (!item) return;
+  editId = id;
+  document.getElementById('modalTitle').textContent = `✏️ Szerkesztés – #${id}`;
+  document.getElementById('fTitle').value = item.title || '';
+  document.getElementById('fUrl').value = item.url || '';
+  document.getElementById('fShowDate').value = item.showDate || '';
+  document.getElementById('fNote').value = item.note || '';
+  document.getElementById('newCatRow').style.display = 'none';
+  document.getElementById('newCatARow').style.display = 'none';
+  populateCategorySelects();
+  document.getElementById('fCategory').value = item.category || '';
+  document.getElementById('fCategoryA').value = item.categoryA || '';
+  document.getElementById('fCategoryB').value = item.categoryB || '';
+  document.getElementById('modalBg').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+function closeModalOnBg(e) { if (e.target === document.getElementById('modalBg')) closeModal(); }
+
+function setTodayDate() {
+  document.getElementById('fShowDate').value = new Date().toISOString().split('T')[0];
+}
+
+async function saveItem() {
+  // Resolve new categories
+  let cat = document.getElementById('fCategory').value;
+  let catA = document.getElementById('fCategoryA').value;
+  let catB = document.getElementById('fCategoryB').value;
+
+  let newCatsAdded = false;
+
+  if (cat === '__new__') {
+    cat = document.getElementById('newCatInput').value.trim();
+    if (cat) { categories.category.push(cat); newCatsAdded = true; }
+    else { toast('Add meg az új kategória nevét!', 'warn'); return; }
+  }
+  if (catA === '__new__') {
+    catA = document.getElementById('newCatAInput').value.trim();
+    if (catA) { categories.categoryA.push(catA); newCatsAdded = true; }
+    else catA = '';
+  }
+
+  const ghVersion = await ensureGithubVersion();
+
+  const item = {
+    title: document.getElementById('fTitle').value.trim(),
+    url: document.getElementById('fUrl').value.trim(),
+    category: cat,
+    categoryA: catA,
+    categoryB: catB === '__new__' ? '' : catB,
+    showDate: document.getElementById('fShowDate').value,
+    note: document.getElementById('fNote').value.trim(),
+  };
+  if (ghVersion) {
+    item.savedCommitSha = ghVersion.sha;
+    item.savedCommitDate = ghVersion.date;
+  }
+
+  // Szerkesztésnél a meglévő elem űrlapon kívüli mezői (pl. GitHub-kiadás adatok) megmaradnak
+  const oldItem = editId !== null ? allData.find(i => i.id === editId) : null;
+  const saved = oldItem ? { ...oldItem, ...item } : item;
+
+  // GitHub-repó: új elemnél vagy repócserénél időtag + kiinduló kiadás rögzítése
+  const ghRepo = ghRepoFromUrl(saved.url);
+  if (ghRepo && (!oldItem || ghRepoFromUrl(oldItem.url) !== ghRepo)) {
+    GH_REL_FIELDS.forEach(k => delete saved[k]);
+    const today = ghToday();
+    const res = await ghFetchReleases(ghRepo, today);
+    if (res.ok) ghApplyResult(saved, res.data, today);
+    else saved.installedDate = today;
+  }
+
+  try {
+    if (editId !== null) {
+      const idx = allData.findIndex(i => i.id === editId);
+      if (idx >= 0) { saved.id = editId; allData[idx] = saved; }
+      await fetch(`${API}/jsondata/${currentFile}/item/${editId}`, {
+        method: 'PUT', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(saved)
+      });
+      toast('✅ Frissítve!', 'ok');
+    } else {
+      const r = await fetch(`${API}/jsondata/${currentFile}/item`, {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(saved)
+      });
+      const j = await r.json();
+      allData.push(j.item);
+      toast('✅ Hozzáadva!', 'ok');
+    }
+
+    // Új kategória mentése a backendre
+    if (newCatsAdded) {
+      await fetch(`${API}/categories`, {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(categories)
+      });
+    }
+
+    closeModal();
+    buildFilters();
+    applyFilters();
+  } catch {
+    toast('Hiba mentéskor!', 'err');
+  }
+}
+
+// ── URL auto-dátum ─────────────────────────────────────────────────────────
+async function markViewed(id) {
+  const today = new Date().toISOString().split('T')[0];
+  const idx = allData.findIndex(i => i.id === id);
+  if (idx < 0) return;
+  allData[idx].showDate = today;
+  try {
+    await fetch(`${API}/jsondata/${currentFile}/item/${id}`, {
+      method: 'PUT', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(allData[idx])
+    });
+  } catch {}
+  render();
+}
+
+// ── Delete ─────────────────────────────────────────────────────────────────
+async function deleteItem(id) {
+  if (!confirm(`Biztosan törölni szeretné a(z) #${id} elemet?`)) return;
+  try {
+    await fetch(`${API}/jsondata/${currentFile}/item/${id}`, { method: 'DELETE' });
+    allData = allData.filter(i => i.id !== id);
+    buildFilters();
+    applyFilters();
+    toast('🗑️ Törölve!', 'ok');
+  } catch { toast('Hiba törléskor!', 'err'); }
+}
+
+// ── Globális duplikátum kereső (összes fájl) ───────────────────────────────
+async function openGlobalDupModal() {
+  const btn = document.getElementById('gdupDeleteBtn');
+  btn.disabled = true;
+  btn.textContent = '🗑️ Törlés';
+  document.getElementById('gdupSummary').textContent = 'Betöltés...';
+  document.getElementById('gdupList').innerHTML = '';
+  document.getElementById('gdupBg').classList.add('open');
+
+  try {
+    const r = await fetch(`${API}/jsondata/duplicates`);
+    const data = await r.json();
+    _renderGlobalDupModal(data);
+  } catch {
+    document.getElementById('gdupSummary').textContent = 'Hiba az adatok betöltésekor!';
+  }
+}
+
+function _renderGlobalDupModal(data) {
+  if (!data.total_groups) {
+    document.getElementById('gdupSummary').textContent = '✅ Nincs duplikált URL az összes fájlban!';
+    return;
+  }
+
+  document.getElementById('gdupSummary').textContent =
+    `${data.total_groups} duplikált URL-csoport · ${data.total_items} érintett elem`;
+
+  document.getElementById('gdupList').innerHTML = data.duplicates.map((g, gi) => {
+    // Legjobb elem: legújabb showDate, vagy legkisebb id
+    const best = g.items.reduce((b, i) => {
+      if (!b.showDate && i.showDate) return i;
+      if (b.showDate && !i.showDate) return b;
+      if (b.showDate && i.showDate) return i.showDate > b.showDate ? i : b;
+      return (i.id < b.id) ? i : b;
+    });
+
+    return `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+        <span style="font-size:.73rem;color:var(--muted);word-break:break-all;flex:1;">${escHtml(shorten(g.url, 90))}</span>
+        <span style="font-size:.7rem;background:#3b1f1f;color:#f87171;padding:2px 8px;border-radius:10px;white-space:nowrap;flex-shrink:0;">${g.count}×</span>
+      </div>
+      ${g.items.map(item => {
+        const isKeep = item.id === best.id && item.file === best.file;
+        return `<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--border);">
+          <input type="checkbox" class="gdup-cb"
+            data-file="${escHtml(item.file)}" data-id="${item.id}"
+            ${!isKeep ? 'checked' : ''}
+            onchange="_updateGlobalDupCount()"
+            style="width:14px;height:14px;accent-color:var(--red);flex-shrink:0;cursor:pointer;">
+          ${isKeep
+            ? '<span style="font-size:.67rem;background:#1f2d1f;color:#86efac;padding:1px 7px;border-radius:8px;white-space:nowrap;flex-shrink:0;">megtart</span>'
+            : '<span style="font-size:.67rem;color:#f87171;padding:1px 7px;white-space:nowrap;flex-shrink:0;">töröl</span>'}
+          <span style="font-size:.72rem;background:#1a2d3b;color:#7dd3fc;padding:1px 6px;border-radius:6px;white-space:nowrap;flex-shrink:0;">${escHtml(item.file.replace('.json',''))}</span>
+          <span style="font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;" title="${escHtml(item.title||'')}">#${item.id} · ${escHtml(shorten(item.title||'(cím nélkül)', 45))}</span>
+          <span style="font-size:.71rem;color:var(--muted);white-space:nowrap;flex-shrink:0;">${item.showDate || '—'}</span>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+
+  _updateGlobalDupCount();
+}
+
+function _updateGlobalDupCount() {
+  const checked = document.querySelectorAll('.gdup-cb:checked').length;
+  const btn = document.getElementById('gdupDeleteBtn');
+  btn.textContent = checked ? `🗑️ ${checked} elem törlése` : '🗑️ Törlés';
+  btn.disabled = checked === 0;
+}
+
+function closeGlobalDupModal() { document.getElementById('gdupBg').classList.remove('open'); }
+function closeGlobalDupModalOnBg(e) { if (e.target === document.getElementById('gdupBg')) closeGlobalDupModal(); }
+
+async function deleteGlobalDuplicates() {
+  const toDelete = [];
+  document.querySelectorAll('.gdup-cb:checked').forEach(cb => {
+    toDelete.push({ file: cb.dataset.file, id: parseInt(cb.dataset.id) });
+  });
+  if (!toDelete.length) return;
+  if (!confirm(`Biztosan törölni szeretné a kijelölt ${toDelete.length} elemet?`)) return;
+
+  let ok = 0, err = 0;
+  for (const { file, id } of toDelete) {
+    try {
+      await fetch(`${API}/jsondata/${file}/item/${id}`, { method: 'DELETE' });
+      // Ha az aktuális fájlból töröltünk, frissítjük a helyi allData-t is
+      if (file === currentFile) allData = allData.filter(i => i.id !== id);
+      ok++;
+    } catch { err++; }
+  }
+
+  closeGlobalDupModal();
+  if (currentFile) { buildFilters(); applyFilters(); }
+  if (err) toast(`⚠️ ${ok} törölve, ${err} hiba`, 'warn');
+  else toast(`🗑️ ${ok} duplikátum törölve!`, 'ok');
+}
+
+// ── Duplikátum kereső ──────────────────────────────────────────────────────
+let _dupGroups = [];
+
+function openDupModal() {
+  if (!currentFile) return toast('Válassz fájlt!', 'warn');
+
+  const urlMap = {};
+  allData.forEach(item => {
+    if (!item.url) return;
+    const key = item.url.trim().toLowerCase().replace(/\/$/, '');
+    if (!urlMap[key]) urlMap[key] = [];
+    urlMap[key].push(item);
+  });
+
+  _dupGroups = Object.entries(urlMap)
+    .filter(([, items]) => items.length > 1)
+    .map(([url, items]) => {
+      // Legjobb: legújabb showDate, különben legkisebb ID
+      const best = items.reduce((b, i) => {
+        if (!b.showDate && i.showDate) return i;
+        if (b.showDate && !i.showDate) return b;
+        if (b.showDate && i.showDate) return i.showDate > b.showDate ? i : b;
+        return i.id < b.id ? i : b;
+      });
+      return { url, items, keepId: best.id };
+    })
+    .sort((a, b) => b.items.length - a.items.length);
+
+  if (!_dupGroups.length) {
+    toast('✅ Nincs duplikált URL ebben a fájlban!', 'ok');
+    return;
+  }
+
+  _renderDupModal();
+  document.getElementById('dupBg').classList.add('open');
+}
+
+function _renderDupModal() {
+  const totalDel = _dupGroups.reduce((s, g) => s + g.items.filter(i => i.id !== g.keepId).length, 0);
+  document.getElementById('dupSummary').textContent =
+    `${_dupGroups.length} duplikált URL-csoport · alapból ${totalDel} elem törölhető`;
+
+  document.getElementById('dupList').innerHTML = _dupGroups.map((g, gi) => `
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+        <span style="font-size:.73rem;color:var(--muted);word-break:break-all;flex:1;">${escHtml(shorten(g.url, 90))}</span>
+        <span style="font-size:.7rem;background:#3b1f1f;color:#f87171;padding:2px 8px;border-radius:10px;white-space:nowrap;flex-shrink:0;">${g.items.length}×</span>
+      </div>
+      ${g.items.map(item => `
+        <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--border);">
+          <input type="checkbox" id="dup-${gi}-${item.id}"
+            ${item.id !== g.keepId ? 'checked' : ''}
+            onchange="_updateDupCount()"
+            style="width:14px;height:14px;accent-color:var(--red);flex-shrink:0;cursor:pointer;">
+          ${item.id === g.keepId
+            ? '<span style="font-size:.67rem;background:#1f2d1f;color:#86efac;padding:1px 7px;border-radius:8px;white-space:nowrap;flex-shrink:0;">megtart</span>'
+            : '<span style="font-size:.67rem;color:#f87171;padding:1px 7px;white-space:nowrap;flex-shrink:0;">töröl</span>'}
+          <span style="font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;" title="${escHtml(item.title||'')}">#${item.id} · ${escHtml(shorten(item.title||'(cím nélkül)', 50))}</span>
+          <span style="font-size:.71rem;color:var(--muted);white-space:nowrap;flex-shrink:0;">${item.showDate || '—'}</span>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+
+  _updateDupCount();
+}
+
+function _updateDupCount() {
+  const checked = document.querySelectorAll('#dupList input[type=checkbox]:checked').length;
+  const btn = document.getElementById('dupDeleteBtn');
+  btn.textContent = checked ? `🗑️ ${checked} elem törlése` : '🗑️ Törlés';
+  btn.disabled = checked === 0;
+}
+
+function closeDupModal() { document.getElementById('dupBg').classList.remove('open'); }
+function closeDupModalOnBg(e) { if (e.target === document.getElementById('dupBg')) closeDupModal(); }
+
+async function deleteDuplicates() {
+  const toDelete = [];
+  document.querySelectorAll('#dupList input[type=checkbox]:checked').forEach(cb => {
+    toDelete.push(parseInt(cb.id.split('-')[2]));
+  });
+  if (!toDelete.length) return;
+  if (!confirm(`Biztosan törölni szeretné a kijelölt ${toDelete.length} elemet?`)) return;
+
+  let ok = 0, err = 0;
+  for (const id of toDelete) {
+    try {
+      await fetch(`${API}/jsondata/${currentFile}/item/${id}`, { method: 'DELETE' });
+      allData = allData.filter(i => i.id !== id);
+      ok++;
+    } catch { err++; }
+  }
+
+  closeDupModal();
+  buildFilters();
+  applyFilters();
+  if (err) toast(`⚠️ ${ok} törölve, ${err} hiba`, 'warn');
+  else toast(`🗑️ ${ok} duplikátum törölve!`, 'ok');
+}
+
+// ── Save all ───────────────────────────────────────────────────────────────
+async function saveAll() {
+  try {
+    await fetch(`${API}/jsondata/${currentFile}`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(allData)
+    });
+    toast('💾 Teljes fájl mentve!', 'ok');
+  } catch { toast('Hiba mentéskor!', 'err'); }
+}
+
+// ── New file ───────────────────────────────────────────────────────────────
+function openNewFileModal() { document.getElementById('newFileBg').classList.add('open'); }
+function closeNewFileModal() { document.getElementById('newFileBg').classList.remove('open'); }
+function closeNewFileModalOnBg(e) { if (e.target === document.getElementById('newFileBg')) closeNewFileModal(); }
+
+async function createNewFile() {
+  let name = document.getElementById('newFileName').value.trim().replace(/[^a-zA-Z0-9_\-]/g,'-').toLowerCase();
+  if (!name) { toast('Add meg a fájl nevét!', 'warn'); return; }
+  if (!name.endsWith('.json')) name += '.json';
+  try {
+    await fetch(`${API}/jsondata/${name}`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify([])
+    });
+    await loadFiles();
+    closeNewFileModal();
+    await selectFile(name);
+    toast(`✅ Létrehozva: ${name}`, 'ok');
+  } catch { toast('Hiba a fájl létrehozásakor!', 'err'); }
+}
+
+// ── Export ─────────────────────────────────────────────────────────────────
+function exportJSON() {
+  if (!currentFile) return toast('Válassz fájlt!', 'warn');
+  window.open(`${API}/jsondata/${currentFile}/export/json`, '_blank');
+}
+function exportCSV() {
+  if (!currentFile) return toast('Válassz fájlt!', 'warn');
+  window.open(`${API}/jsondata/${currentFile}/export/csv`, '_blank');
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function shorten(s, max) { return s.length > max ? s.slice(0, max)+'…' : s; }
+
+const CAT_PALETTE = [
+  ['#1e3a5f','#60a5fa'],['#1e3a5f','#93c5fd'],['#3b1f1f','#f87171'],
+  ['#1f2d1f','#86efac'],['#3b2e1a','#fb923c'],['#1a2d3b','#7dd3fc'],
+  ['#2d1f2d','#d8b4fe'],['#2d2d1f','#fcd34d'],['#3b1f1f','#fca5a5'],
+  ['#1a3a2a','#34d399'],['#2a1a3b','#c084fc'],['#3b3018','#fbbf24'],
+];
+const catColorCache = {};
+let catColorIdx = 0;
+function getCatColor(cat) {
+  if (!cat) return { bg:'#22263a', fg:'#8892b0' };
+  if (!catColorCache[cat]) {
+    const [bg,fg] = CAT_PALETTE[catColorIdx % CAT_PALETTE.length];
+    catColorCache[cat] = { bg, fg };
+    catColorIdx++;
+  }
+  return catColorCache[cat];
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────────
+function toast(msg, type='ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = ''; }, 2800);
+}
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeNewFileModal(); closeDupModal(); closeGlobalDupModal(); }
+});
+
+init();
+</script>
+<script src="weather-widget.js"></script>
+</body>
+</html>

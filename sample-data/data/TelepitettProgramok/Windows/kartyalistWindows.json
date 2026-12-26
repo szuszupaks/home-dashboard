@@ -1,0 +1,17 @@
+{
+  "kartyalist": [
+    {
+      "uuid": "3003",
+      "group": "Windows",
+      "kartya": "Windows",
+      "name": "7-Zip",
+      "path": "C:\\Program Files\\7-Zip",
+      "note": "Tömörítő.",
+      "tags": [
+        "eszköz"
+      ],
+      "datecrate": "2026-01-01",
+      "dateupdate": "2026-01-01"
+    }
+  ]
+}

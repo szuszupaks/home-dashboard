@@ -1,0 +1,16 @@
+{
+  "kartyalist": [
+    {
+      "uuid": "1003",
+      "group": "Win-Script",
+      "kartya": "Win-Script",
+      "name": "IP-cím lekérdezése",
+      "description": "A gép hálózati címei.",
+      "lang": "powershell",
+      "code": "Get-NetIPAddress -AddressFamily IPv4 | Select-Object InterfaceAlias, IPAddress",
+      "files": [],
+      "datecrate": "2026-01-01",
+      "dateupdate": "2026-01-01"
+    }
+  ]
+}

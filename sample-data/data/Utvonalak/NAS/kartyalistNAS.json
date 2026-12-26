@@ -1,0 +1,17 @@
+{
+  "kartyalist": [
+    {
+      "uuid": "2002",
+      "group": "NAS",
+      "kartya": "NAS",
+      "name": "Közös mappa",
+      "path": "/Volumes/kozos",
+      "note": "Csatolt hálózati megosztás.",
+      "tags": [
+        "nas"
+      ],
+      "datecrate": "2026-01-01",
+      "dateupdate": "2026-01-01"
+    }
+  ]
+}

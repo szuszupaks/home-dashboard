@@ -1,0 +1,29 @@
+[
+  {
+    "name": "Minta-PC",
+    "rustdesk_id": "100000001",
+    "device_type": "Windows",
+    "location": "Munka",
+    "ip_address": "192.0.2.10",
+    "mac_address": "02:00:00:00:00:01",
+    "notes": "Kitalált gép."
+  },
+  {
+    "name": "Minta-Mac",
+    "rustdesk_id": "100000002",
+    "device_type": "Mac",
+    "location": "Otthon",
+    "ip_address": "192.0.2.11",
+    "mac_address": "02:00:00:00:00:02",
+    "notes": "Kitalált gép."
+  },
+  {
+    "name": "Minta-NAS",
+    "rustdesk_id": "100000003",
+    "device_type": "NAS",
+    "location": "Otthon",
+    "ip_address": "192.0.2.12",
+    "mac_address": "02:00:00:00:00:03",
+    "notes": "Kitalált gép."
+  }
+]

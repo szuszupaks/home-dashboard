@@ -1,0 +1,17 @@
+{
+  "kartyalist": [
+    {
+      "uuid": "3002",
+      "group": "NAS",
+      "kartya": "NAS",
+      "name": "Docker",
+      "path": "/usr/local/bin/docker",
+      "note": "Konténerek futtatása.",
+      "tags": [
+        "szerver"
+      ],
+      "datecrate": "2026-01-01",
+      "dateupdate": "2026-01-01"
+    }
+  ]
+}

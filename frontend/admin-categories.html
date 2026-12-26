@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kategória Admin – Home Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#0f1117; --surface:#1a1d27; --surface2:#22263a; --border:#2e3250;
+      --accent:#6c63ff; --accent2:#a78bfa; --green:#22c55e; --red:#ef4444;
+      --yellow:#f59e0b; --text:#e2e8f0; --muted:#8892b0; --radius:8px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+
+    header{height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:16px;flex-shrink:0;box-shadow:0 2px 12px rgba(0,0,0,.35);}
+    .app-title{font-weight:700;font-size:1.05em;background:linear-gradient(135deg,var(--accent2),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .back-link{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:var(--radius);font-size:.82rem;font-weight:600;text-decoration:none;color:var(--text);background:var(--surface2);border:1px solid var(--border);transition:all .15s;}
+    .back-link:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius);font-size:.82rem;font-weight:500;cursor:pointer;border:none;font-family:inherit;transition:all .15s;white-space:nowrap;}
+    .btn-primary{background:var(--accent);color:#fff;}
+    .btn-primary:hover{background:#7c73ff;}
+    .btn-success{background:var(--green);color:#fff;}
+    .btn-success:hover{background:#16a34a;}
+    .btn-danger{background:var(--red);color:#fff;}
+    .btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+    .btn-ghost:hover{background:var(--border);}
+    .btn-sm{padding:4px 10px;font-size:.75rem;}
+    .btn-warn{background:var(--yellow);color:#1a1a1a;}
+
+    .main{flex:1;padding:24px;max-width:1100px;margin:0 auto;width:100%;}
+
+    .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
+    .page-header h1{font-size:1.2rem;font-weight:700;color:var(--text);}
+    .page-header p{font-size:.82rem;color:var(--muted);margin-top:4px;}
+
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+    @media(max-width:900px){.grid{grid-template-columns:1fr 1fr;}}
+    @media(max-width:600px){.grid{grid-template-columns:1fr;}}
+
+    .cat-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+    .cat-panel-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);}
+    .cat-panel-title{font-size:.88rem;font-weight:600;color:var(--text);}
+    .cat-panel-sub{font-size:.72rem;color:var(--muted);margin-top:2px;}
+    .cat-list{padding:10px 10px;min-height:80px;max-height:340px;overflow-y:auto;}
+
+    .cat-tag{
+      display:inline-flex;align-items:center;gap:5px;
+      margin:3px;padding:4px 10px;border-radius:20px;
+      font-size:.75rem;font-weight:600;cursor:pointer;
+      border:1px solid var(--border);background:var(--surface2);color:var(--text);
+      transition:all .15s;
+    }
+    .cat-tag:hover{border-color:var(--accent);background:var(--surface);}
+    .cat-tag .cat-name{transition:color .12s;}
+    .cat-tag:hover .cat-name{color:var(--accent2);}
+    .cat-tag .del-btn{
+      background:transparent;border:none;color:var(--muted);
+      cursor:pointer;font-size:.72rem;padding:0 2px;line-height:1;
+      border-radius:4px;transition:color .12s;
+    }
+    .cat-tag .del-btn:hover{color:var(--red);}
+    .cat-edit-input{
+      background:var(--surface2);border:1px solid var(--accent);border-radius:4px;
+      color:var(--text);font-size:.75rem;font-family:inherit;font-weight:600;
+      padding:1px 6px;min-width:60px;width:auto;outline:none;
+    }
+
+    .add-row{display:flex;gap:8px;padding:10px 10px;border-top:1px solid var(--border);}
+    .add-row input{
+      flex:1;padding:7px 10px;background:var(--surface2);
+      border:1px solid var(--border);border-radius:var(--radius);
+      color:var(--text);font-size:.82rem;outline:none;font-family:inherit;
+      transition:border-color .15s;
+    }
+    .add-row input:focus{border-color:var(--accent);}
+
+    /* Stats */
+    .stats-row{display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;}
+    .stat-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;flex:1;min-width:140px;}
+    .stat-box .val{font-size:1.6rem;font-weight:700;color:var(--text);}
+    .stat-box .lbl{font-size:.72rem;color:var(--muted);margin-top:3px;}
+
+    /* Extract section */
+    .extract-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:24px;}
+    .extract-panel h2{font-size:.9rem;font-weight:600;margin-bottom:8px;}
+    .extract-panel p{font-size:.8rem;color:var(--muted);margin-bottom:14px;line-height:1.6;}
+
+    /* Toast */
+    #toast{position:fixed;bottom:24px;right:24px;z-index:999;padding:11px 18px;border-radius:10px;font-size:.85rem;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.5);transform:translateY(80px);opacity:0;transition:all .25s ease;pointer-events:none;}
+    #toast.show{transform:translateY(0);opacity:1;}
+    #toast.ok{background:var(--green);color:#fff;}
+    #toast.err{background:var(--red);color:#fff;}
+    #toast.warn{background:var(--yellow);color:#1a1a1a;}
+
+    ::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-track{background:transparent;} ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+    .spinner{width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+  </style>
+  <script src="config.js"></script>
+  <script src="i18n-en.js?v=1"></script>
+  <script src="i18n.js?v=1"></script>
+</head>
+<body>
+
+<header>
+  <a href="jsoneditor.html" class="back-link">← Vissza</a>
+  <span class="app-title">Kategória Admin</span>
+  <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+    <div id="weather-widget" data-weather="47.4979,19.0402" data-weather-refresh="15"></div>
+    <button onclick="saveCategories()" class="btn btn-primary">💾 Mentés</button>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-box"><div class="val" id="statCat">0</div><div class="lbl">Főkategória</div></div>
+    <div class="stat-box"><div class="val" id="statCatA">0</div><div class="lbl">Alkategória A</div></div>
+    <div class="stat-box"><div class="val" id="statCatB">0</div><div class="lbl">Alkategória B</div></div>
+  </div>
+
+  <!-- Extract -->
+  <div class="extract-panel">
+    <h2>🔍 Kategóriák automatikus kinyerése</h2>
+    <p>Az összes JSON fájlból beolvassa a meglévő kategóriákat és hozzáadja az alábbi listákhoz (a meglévők megmaradnak).</p>
+    <button onclick="extractCategories()" class="btn btn-success" id="extractBtn">
+      ⚡ Kinyerés az összes fájlból
+    </button>
+    <span id="extractStatus" style="margin-left:10px;font-size:.78rem;color:var(--muted);"></span>
+  </div>
+
+  <!-- Category panels -->
+  <div class="page-header">
+    <div>
+      <h1>Kategória listák</h1>
+      <p>Kattints a névre a szerkesztéshez (ha 2 azonos van, automatikusan összevonódik). × a törléshez, az alján add hozzá az újat.</p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Category -->
+    <div class="cat-panel">
+      <div class="cat-panel-header">
+        <div>
+          <div class="cat-panel-title">🏷 Főkategória</div>
+          <div class="cat-panel-sub">category mező</div>
+        </div>
+      </div>
+      <div class="cat-list" id="list-category"></div>
+      <div class="add-row">
+        <input type="text" id="add-category" placeholder="Új főkategória..." onkeydown="if(event.key==='Enter')addItem('category')" />
+        <button onclick="addItem('category')" class="btn btn-success btn-sm">＋</button>
+      </div>
+    </div>
+
+    <!-- CategoryA -->
+    <div class="cat-panel">
+      <div class="cat-panel-header">
+        <div>
+          <div class="cat-panel-title">🔖 Alkategória A</div>
+          <div class="cat-panel-sub">categoryA mező</div>
+        </div>
+      </div>
+      <div class="cat-list" id="list-categoryA"></div>
+      <div class="add-row">
+        <input type="text" id="add-categoryA" placeholder="Új alkategória A..." onkeydown="if(event.key==='Enter')addItem('categoryA')" />
+        <button onclick="addItem('categoryA')" class="btn btn-success btn-sm">＋</button>
+      </div>
+    </div>
+
+    <!-- CategoryB -->
+    <div class="cat-panel">
+      <div class="cat-panel-header">
+        <div>
+          <div class="cat-panel-title">🔗 Alkategória B</div>
+          <div class="cat-panel-sub">categoryB mező</div>
+        </div>
+      </div>
+      <div class="cat-list" id="list-categoryB"></div>
+      <div class="add-row">
+        <input type="text" id="add-categoryB" placeholder="Új alkategória B..." onkeydown="if(event.key==='Enter')addItem('categoryB')" />
+        <button onclick="addItem('categoryB')" class="btn btn-success btn-sm">＋</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = window.location.hostname === 'localhost'
+  ? 'http://localhost:5001/api'
+  : '/api';
+
+const LS_KEY = 'admin_categories_v1';
+let cats = { category: [], categoryA: [], categoryB: [] };
+
+function _lsLoad() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || null; } catch { return null; }
+}
+function _lsSave() {
+  localStorage.setItem(LS_KEY, JSON.stringify(cats));
+}
+
+async function init() {
+  // 1. localStorage-ból azonnal betöltjük (nincs villogás)
+  const local = _lsLoad();
+  if (local) cats = local;
+  render();
+  // 2. Ha backend elérhető, szinkronizáljuk (backend az igazság-forrás)
+  try {
+    const r = await fetch(`${API}/categories`, { signal: AbortSignal.timeout(3000) });
+    if (r.ok) {
+      const remote = await r.json();
+      if (remote && typeof remote === 'object') {
+        cats = { category: remote.category||[], categoryA: remote.categoryA||[], categoryB: remote.categoryB||[] };
+        _lsSave();
+        render();
+      }
+    }
+  } catch { /* offline — marad a localStorage adat */ }
+}
+
+function render() {
+  ['category','categoryA','categoryB'].forEach(key => {
+    renderList(key);
+  });
+  document.getElementById('statCat').textContent = cats.category.length;
+  document.getElementById('statCatA').textContent = cats.categoryA.length;
+  document.getElementById('statCatB').textContent = cats.categoryB.length;
+}
+
+function renderList(key) {
+  const el = document.getElementById(`list-${key}`);
+  const items = cats[key] || [];
+  if (!items.length) {
+    el.innerHTML = `<div style="padding:16px 6px;color:var(--muted);font-size:.78rem;">Nincs elem. Adj hozzá alul, vagy nyerd ki automatikusan.</div>`;
+    return;
+  }
+  el.innerHTML = items.map((item, idx) => `
+    <span class="cat-tag" onclick="startEdit('${key}',${idx})" title="Kattints a névhez a szerkesztéshez">
+      <span class="cat-name">${escHtml(item)}</span>
+      <button class="del-btn" onclick="event.stopPropagation();removeItem('${key}',${idx})" title="Törlés">×</button>
+    </span>
+  `).join('');
+}
+
+function startEdit(key, idx) {
+  const tags = document.querySelectorAll(`#list-${key} .cat-tag`);
+  const tag = tags[idx];
+  if (!tag) return;
+  const nameSpan = tag.querySelector('.cat-name');
+  const originalVal = cats[key][idx];
+
+  const input = document.createElement('input');
+  input.className = 'cat-edit-input';
+  input.value = originalVal;
+  nameSpan.replaceWith(input);
+  input.focus();
+  input.select();
+
+  let committed = false;
+  const commit = () => {
+    if (committed) return;
+    committed = true;
+    const newVal = input.value.trim();
+    if (!newVal || newVal === originalVal) { renderList(key); return; }
+    const dupIdx = cats[key].findIndex((v, i) => i !== idx && v === newVal);
+    if (dupIdx !== -1) {
+      cats[key].splice(idx, 1);
+      toast(`✅ "${newVal}" már létezik — összevonva!`, 'warn');
+    } else {
+      cats[key][idx] = newVal;
+      cats[key].sort();
+      toast(`✅ Átnevezve: ${originalVal} → ${newVal}`, 'ok');
+    }
+    render();
+  };
+
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+    if (e.key === 'Escape') { committed = true; renderList(key); }
+  });
+}
+
+function addItem(key) {
+  const input = document.getElementById(`add-${key}`);
+  const val = input.value.trim();
+  if (!val) return;
+  if (cats[key].includes(val)) { toast('Már létezik!', 'warn'); return; }
+  cats[key].push(val);
+  cats[key].sort();
+  input.value = '';
+  render();
+  toast(`✅ Hozzáadva: ${val}`, 'ok');
+}
+
+function removeItem(key, idx) {
+  const name = cats[key][idx];
+  if (!confirm(`Törlöd: "${name}"?`)) return;
+  cats[key].splice(idx, 1);
+  render();
+}
+
+async function saveCategories(silent = false) {
+  // Mindig mentjük lokalisan
+  _lsSave();
+  if (!silent) toast('💾 Mentve!', 'ok');
+  // Backend szinkron ha elérhető (nem blokkolja a UI-t)
+  fetch(`${API}/categories`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(cats),
+    signal: AbortSignal.timeout(3000)
+  }).catch(() => {});
+}
+
+async function extractCategories() {
+  const btn = document.getElementById('extractBtn');
+  const status = document.getElementById('extractStatus');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Feldolgozás...';
+  status.textContent = '';
+  try {
+    const filesResp = await fetch(`${API}/jsondata/files`);
+    const filesJson = await filesResp.json();
+    const files = Array.isArray(filesJson) ? filesJson : (filesJson.files || []);
+    const newCats = { category: new Set(cats.category), categoryA: new Set(cats.categoryA), categoryB: new Set(cats.categoryB) };
+    let processed = 0;
+    await Promise.all(files.map(async fname => {
+      try {
+        const r = await fetch(`${API}/jsondata/${encodeURIComponent(fname)}`);
+        const j = await r.json();
+        const items = Array.isArray(j) ? j : (j.data || []);
+        for (const item of items) {
+          if (item.category) newCats.category.add(String(item.category).trim());
+          if (item.categoryA) newCats.categoryA.add(String(item.categoryA).trim());
+          if (item.categoryB) newCats.categoryB.add(String(item.categoryB).trim());
+        }
+        processed++;
+      } catch { /* fájl átugorva */ }
+    }));
+    cats = {
+      category: [...newCats.category].filter(Boolean).sort(),
+      categoryA: [...newCats.categoryA].filter(Boolean).sort(),
+      categoryB: [...newCats.categoryB].filter(Boolean).sort()
+    };
+    render();
+    await saveCategories(true);
+    status.textContent = `✅ Kinyerve: ${cats.category.length} kat., ${cats.categoryA.length} alkat. A, ${cats.categoryB.length} alkat. B (${processed} fájl)`;
+    toast('✅ Kategóriák kinyerve!', 'ok');
+  } catch (e) {
+    status.textContent = '⚠ Hiba a kinyerés során';
+    toast('Hiba a kinyerés során!', 'err');
+  }
+  btn.disabled = false;
+  btn.innerHTML = '⚡ Kinyerés az összes fájlból';
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function toast(msg, type='ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = ''; }, 2800);
+}
+
+init();
+</script>
+<script src="weather-widget.js"></script>
+</body>
+</html>

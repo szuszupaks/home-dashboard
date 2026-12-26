@@ -1,0 +1,28 @@
+{
+  "kartyalist": [
+    {
+      "uuid": "1001",
+      "group": "Mac-Script",
+      "kartya": "Mac-Script",
+      "name": "Nagy fájlok keresése",
+      "description": "100 MB-nál nagyobb fájlok a **Letöltések** mappában.",
+      "lang": "bash",
+      "code": "find ~/Downloads -type f -size +100M -exec ls -lh {} +",
+      "files": [],
+      "datecrate": "2026-01-01",
+      "dateupdate": "2026-01-01"
+    },
+    {
+      "uuid": "1002",
+      "group": "Mac-Script",
+      "kartya": "Mac-Script",
+      "name": "Foglalt port",
+      "description": "Megmutatja, melyik program használja a 8084-es portot.",
+      "lang": "bash",
+      "code": "lsof -nP -iTCP:8084 -sTCP:LISTEN",
+      "files": [],
+      "datecrate": "2026-01-01",
+      "dateupdate": "2026-01-01"
+    }
+  ]
+}

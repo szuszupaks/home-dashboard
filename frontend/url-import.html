@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URL Import — Home Dashboard Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:      #0f1117;
+      --surface: #1a1d27;
+      --surface2:#22263a;
+      --border:  #2e3250;
+      --accent:  #6c63ff;
+      --accent2: #a78bfa;
+      --green:   #22c55e;
+      --red:     #ef4444;
+      --yellow:  #f59e0b;
+      --text:    #e2e8f0;
+      --muted:   #8892b0;
+      --radius:  10px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    header h1 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 8px; font-size: .82rem;
+      font-weight: 500; cursor: pointer; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--text); text-decoration: none;
+      transition: all .15s;
+    }
+    .back-btn:hover { background: var(--border); }
+
+    /* ── Layout ── */
+    .main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 0;
+      overflow: hidden;
+      height: calc(100vh - 53px);
+    }
+
+    /* ── Left panel ── */
+    .left-panel {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .panel-section {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-section h2 {
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: .82rem;
+      font-family: 'Inter', monospace;
+      padding: 10px 12px;
+      resize: none;
+      outline: none;
+      line-height: 1.6;
+      transition: border-color .15s;
+    }
+    textarea:focus { border-color: var(--accent); }
+    textarea::placeholder { color: var(--muted); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; padding: 10px 18px; border-radius: 8px;
+      font-size: .85rem; font-weight: 600; cursor: pointer;
+      border: none; font-family: inherit; transition: all .15s; width: 100%;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #7c73ff; }
+    .btn-primary:disabled { background: #3a3a5c; color: var(--muted); cursor: not-allowed; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-success:hover { background: #16a34a; }
+    .btn-success:disabled { background: #1a3a1a; color: var(--muted); cursor: not-allowed; }
+    .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--border); }
+    .btn-sm {
+      padding: 5px 12px; font-size: .75rem; width: auto; font-weight: 500;
+      border-radius: 6px; display: inline-flex; align-items: center; gap: 5px;
+    }
+
+    /* Target file section */
+    .file-row {
+      display: flex; gap: 8px; align-items: center;
+    }
+    select {
+      flex: 1; padding: 8px 10px; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text); font-size: .82rem; outline: none; font-family: inherit;
+    }
+    select:focus { border-color: var(--accent); }
+    input[type=text] {
+      width: 100%; padding: 8px 10px; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text); font-size: .82rem; outline: none; font-family: inherit;
+      transition: border-color .15s;
+    }
+    input[type=text]:focus { border-color: var(--accent); }
+
+    .mode-tabs {
+      display: flex; gap: 4px; margin-bottom: 12px;
+    }
+    .mode-tab {
+      flex: 1; padding: 7px; text-align: center; border-radius: 7px;
+      font-size: .78rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: transparent; color: var(--muted);
+      font-family: inherit; transition: all .15s;
+    }
+    .mode-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .stats-row {
+      display: flex; gap: 10px; margin-bottom: 12px;
+    }
+    .stat-box {
+      flex: 1; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; text-align: center;
+    }
+    .stat-box .val { font-size: 1.4rem; font-weight: 700; color: var(--text); }
+    .stat-box .lbl { font-size: .7rem; color: var(--muted); margin-top: 2px; }
+
+    /* ── Right panel: preview table ── */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .right-header {
+      padding: 14px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .right-header h2 { font-size: .88rem; font-weight: 600; color: var(--text); }
+
+    .table-wrap {
+      flex: 1; overflow: auto;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      text-align: left; padding: 10px 12px; font-size: .72rem;
+      color: var(--muted); text-transform: uppercase; letter-spacing: .07em;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 5; white-space: nowrap;
+    }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+    tbody tr:hover { background: var(--surface2); }
+    tbody td { padding: 8px 12px; font-size: .82rem; vertical-align: middle; }
+
+    .status-icon { font-size: .9rem; }
+    .cat-pill {
+      display: inline-block; padding: 2px 8px; border-radius: 14px;
+      font-size: .72rem; font-weight: 600; white-space: nowrap;
+    }
+
+    .inline-input {
+      background: transparent; border: none; border-bottom: 1px solid var(--border);
+      color: var(--text); font-size: .82rem; font-family: inherit; outline: none;
+      width: 100%; padding: 2px 0;
+    }
+    .inline-input:focus { border-bottom-color: var(--accent); }
+
+    /* Spinner */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 16px; height: 16px; border: 2px solid var(--border);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin .7s linear infinite; display: inline-block;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 999;
+      padding: 12px 20px; border-radius: 10px; font-size: .85rem; font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,.5);
+      transform: translateY(80px); opacity: 0;
+      transition: all .25s ease; pointer-events: none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.ok  { background: var(--green); color: #fff; }
+    #toast.err { background: var(--red); color: #fff; }
+    #toast.warn { background: var(--yellow); color: #1a1a1a; }
+
+    /* Empty state */
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100%; color: var(--muted); gap: 10px;
+    }
+    .empty-state .icon { font-size: 3em; }
+    .empty-state p { font-size: .88rem; }
+
+    /* ID rebuild badge */
+    .id-badge {
+      background: var(--surface2); color: var(--muted);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 2px 7px; font-size: .72rem; font-family: monospace;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--surface); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    .tag { font-size: .7rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; color: var(--muted); }
+  </style>
+  <script src="config.js"></script>
+  <script src="i18n-en.js?v=1"></script>
+  <script src="i18n.js?v=1"></script>
+</head>
+<body>
+
+<header>
+  <a href="jsoneditor.html" class="back-btn">← Vissza</a>
+  <h1>⚙️ URL Import Admin</h1>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:12px;">
+    <div id="weather-widget" data-weather="47.4979,19.0402" data-weather-refresh="15"></div>
+    <span style="font-size:.78rem;color:var(--muted);">Home Dashboard · JSON kezelő</span>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- ── LEFT: input + config ── -->
+  <div class="left-panel">
+
+    <!-- URL textarea -->
+    <div class="panel-section" style="flex-shrink:0;">
+      <h2>1 · URL-ek beillesztése</h2>
+      <textarea id="urlInput" rows="8"
+        placeholder="https://developer.apple.com/tutorials/swiftui&#10;https://github.com/apple/swift&#10;https://youtube.com/watch?v=abc&#10;&#10;Soronként egy URL..."></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+        <span id="urlCount" style="font-size:.75rem;color:var(--muted);">0 URL</span>
+        <button class="btn btn-sm btn-ghost" onclick="clearInput()">Törlés</button>
+      </div>
+    </div>
+
+    <!-- Target file -->
+    <div class="panel-section" style="flex-shrink:0;">
+      <h2>2 · Célfájl</h2>
+      <div class="mode-tabs">
+        <button class="mode-tab active" id="tab-existing" onclick="setMode('existing')">Meglévő fájlhoz</button>
+        <button class="mode-tab" id="tab-new" onclick="setMode('new')">Új fájl</button>
+      </div>
+      <div id="mode-existing">
+        <div class="file-row">
+          <select id="fileSelect" onchange="loadFileMeta()">
+            <option value="">— Fájl betöltése... —</option>
+          </select>
+          <button class="btn btn-sm btn-ghost" onclick="loadFileMeta()" title="Fájl adatai">ℹ</button>
+        </div>
+        <div id="fileMeta" style="margin-top:8px;font-size:.75rem;color:var(--muted);display:none;"></div>
+      </div>
+      <div id="mode-new" style="display:none;">
+        <input type="text" id="newFileName" placeholder="uj-lista.json" />
+        <p style="margin-top:6px;font-size:.72rem;color:var(--muted);">A .json kiterjesztés automatikusan hozzáadódik.</p>
+      </div>
+    </div>
+
+    <!-- Process button + stats -->
+    <div class="panel-section" style="flex-shrink:0;">
+      <h2>3 · Feldolgozás</h2>
+      <button class="btn btn-primary" id="processBtn" onclick="processUrls()" disabled>
+        <span class="spinner" id="spinner" style="display:none;"></span>
+        <span id="processBtnLabel">🔍 Feldolgozás</span>
+      </button>
+      <div class="stats-row" style="margin-top:12px;">
+        <div class="stat-box"><div class="val" id="statTotal">0</div><div class="lbl">URL összesen</div></div>
+        <div class="stat-box"><div class="val" id="statOk" style="color:var(--green);">0</div><div class="lbl">Feldolgozva</div></div>
+        <div class="stat-box"><div class="val" id="statErr" style="color:var(--red);">0</div><div class="lbl">Hiba</div></div>
+      </div>
+    </div>
+
+    <!-- Save -->
+    <div class="panel-section" style="flex: 1; display:flex; flex-direction:column; justify-content:flex-end;">
+      <h2>4 · Mentés &amp; ID újraépítés</h2>
+      <p style="font-size:.75rem;color:var(--muted);margin-bottom:12px;">
+        Mentés után az összes bejegyzés ID-ja szekvenciálisan újraépül (1, 2, 3…).
+        A szerkesztett sorok is mentésre kerülnek.
+      </p>
+      <button class="btn btn-success" id="saveBtn" onclick="saveItems()" disabled>
+        💾 Mentés és ID újraépítés
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ── RIGHT: preview table ── -->
+  <div class="right-panel">
+    <div class="right-header">
+      <h2>Előnézet &amp; szerkesztés</h2>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="previewCount" style="font-size:.78rem;color:var(--muted);">0 bejegyzés</span>
+        <button class="btn btn-sm btn-ghost" onclick="removeChecked()" id="removeCheckedBtn" style="display:none;">
+          🗑 Kijelöltek törlése
+        </button>
+        <button class="btn btn-sm btn-ghost" onclick="selectAll()">Mind kijelöl</button>
+        <button class="btn btn-sm btn-ghost" onclick="selectNone()">Kijelölés törlése</button>
+      </div>
+    </div>
+
+    <div class="table-wrap" id="tableWrap">
+      <div class="empty-state">
+        <div class="icon">🔗</div>
+        <p>Illeszd be az URL-eket és kattints a Feldolgozás gombra</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+const API = window.location.hostname === 'localhost'
+  ? 'http://localhost:5001/api/jsondata'
+  : '/api/jsondata';
+
+const CAT_STYLES = {
+  Swift:         { bg:'#1e3a5f', color:'#60a5fa' },
+  SwiftUI:       { bg:'#1e3a5f', color:'#93c5fd' },
+  YouTube:       { bg:'#3b1f1f', color:'#f87171' },
+  GitHub:        { bg:'#1f2d1f', color:'#86efac' },
+  Egyéb:         { bg:'#2d2d1f', color:'#fcd34d' },
+  StackOverflow: { bg:'#3b2e1a', color:'#fb923c' },
+  Xcode:         { bg:'#1a2d3b', color:'#7dd3fc' },
+  Apple:         { bg:'#2d1f2d', color:'#d8b4fe' },
+  PDF:           { bg:'#3b1f1f', color:'#fca5a5' },
+  'Apple Developer': { bg:'#2d1f2d', color:'#c4b5fd' },
+  Egyéb2:        { bg:'#22263a', color:'#8892b0' },
+};
+
+const CATS = ['Swift','SwiftUI','Apple','Apple Developer','GitHub','YouTube','StackOverflow','Xcode','PDF','Egyéb'];
+
+let mode = 'existing';
+let items = []; // processed items
+let checked = new Set();
+let existingMaxId = 0;
+
+// ── URL input counter ─────────────────────────────────────────────────────
+document.getElementById('urlInput').addEventListener('input', updateUrlCount);
+
+function updateUrlCount() {
+  const urls = parseUrls();
+  document.getElementById('urlCount').textContent = `${urls.length} URL`;
+  document.getElementById('processBtn').disabled = urls.length === 0;
+}
+
+function parseUrls() {
+  return document.getElementById('urlInput').value
+    .split('\n')
+    .map(l => l.trim())
+    .filter(l => l.startsWith('http'));
+}
+
+function clearInput() {
+  document.getElementById('urlInput').value = '';
+  updateUrlCount();
+}
+
+// ── Mode toggle ───────────────────────────────────────────────────────────
+function setMode(m) {
+  mode = m;
+  document.getElementById('tab-existing').classList.toggle('active', m === 'existing');
+  document.getElementById('tab-new').classList.toggle('active', m === 'new');
+  document.getElementById('mode-existing').style.display = m === 'existing' ? '' : 'none';
+  document.getElementById('mode-new').style.display = m === 'new' ? '' : 'none';
+}
+
+// ── File meta ─────────────────────────────────────────────────────────────
+async function loadFileMeta() {
+  const file = document.getElementById('fileSelect').value;
+  if (!file) return;
+  const meta = document.getElementById('fileMeta');
+  meta.style.display = '';
+  meta.textContent = 'Betöltés...';
+  try {
+    const r = await fetch(`${API}/${file}`);
+    const j = await r.json();
+    existingMaxId = Math.max(...(j.data || []).map(i => i.id || 0), 0);
+    meta.innerHTML = `📄 ${j.count} bejegyzés · max ID: <b style="color:var(--accent2)">${existingMaxId}</b>`;
+  } catch {
+    meta.textContent = '(Szerver nem elérhető – demo módban fut)';
+    existingMaxId = 100; // demo fallback
+  }
+}
+
+// ── Process URLs via Claude ───────────────────────────────────────────────
+async function processUrls() {
+  const urls = parseUrls();
+  if (!urls.length) return;
+
+  const btn = document.getElementById('processBtn');
+  const spinner = document.getElementById('spinner');
+  const label = document.getElementById('processBtnLabel');
+  btn.disabled = true;
+  spinner.style.display = '';
+  label.textContent = 'Feldolgozás...';
+
+  items = [];
+  checked = new Set();
+  document.getElementById('statTotal').textContent = urls.length;
+  document.getElementById('statOk').textContent = '0';
+  document.getElementById('statErr').textContent = '0';
+
+  renderTable(); // show spinner state
+
+  let ok = 0, err = 0;
+
+  for (let i = 0; i < urls.length; i++) {
+    const url = urls[i];
+    label.textContent = `${i+1} / ${urls.length}`;
+    try {
+      const result = await analyzeUrl(url);
+      items.push({ ...result, url, _status: 'ok', _selected: true });
+      checked.add(items.length - 1);
+      ok++;
+    } catch(e) {
+      items.push({
+        url, title: getDomainFallback(url), category: 'Egyéb',
+        categoryA: '', categoryB: '', note: '',
+        _status: 'err', _selected: true
+      });
+      checked.add(items.length - 1);
+      err++;
+    }
+    document.getElementById('statOk').textContent = ok;
+    document.getElementById('statErr').textContent = err;
+    renderTable();
+  }
+
+  spinner.style.display = 'none';
+  label.textContent = '🔍 Újra feldolgozás';
+  btn.disabled = false;
+  document.getElementById('saveBtn').disabled = items.length === 0;
+  toast(`✅ ${ok} feldolgozva${err ? `, ${err} hiba` : ''}`, err > 0 ? 'warn' : 'ok');
+}
+
+async function analyzeUrl(url) {
+  const prompt = `Analyze this URL and return ONLY a JSON object (no markdown, no explanation):
+URL: ${url}
+
+Return exactly this JSON structure:
+{
+  "title": "concise page/resource title in Hungarian if possible",
+  "category": "one of: Swift, SwiftUI, Apple, Apple Developer, GitHub, YouTube, StackOverflow, Xcode, PDF, Egyéb",
+  "categoryA": "short subcategory like Tutorial, Referencia, Videó, Cikk, Eszköz, etc.",
+  "categoryB": "optional second tag like Alapok, Haladó, Projekt, or empty string",
+  "note": "one sentence description in Hungarian, or empty string"
+}`;
+
+  const text = await window.claude.complete(prompt);
+  // Parse JSON from response
+  const match = text.match(/\{[\s\S]*\}/);
+  if (!match) throw new Error('No JSON');
+  return JSON.parse(match[0]);
+}
+
+function getDomainFallback(url) {
+  try { return new URL(url).hostname.replace('www.',''); }
+  catch { return url; }
+}
+
+// ── Render table ──────────────────────────────────────────────────────────
+function renderTable() {
+  const wrap = document.getElementById('tableWrap');
+
+  if (items.length === 0) {
+    wrap.innerHTML = `<div class="empty-state">
+      <div class="icon">🔗</div>
+      <p>Illeszd be az URL-eket és kattints a Feldolgozás gombra</p>
+    </div>`;
+    document.getElementById('previewCount').textContent = '0 bejegyzés';
+    document.getElementById('removeCheckedBtn').style.display = 'none';
+    return;
+  }
+
+  const selCount = checked.size;
+  document.getElementById('previewCount').textContent = `${items.length} bejegyzés · ${selCount} kijelölve`;
+  document.getElementById('removeCheckedBtn').style.display = selCount > 0 ? '' : 'none';
+
+  wrap.innerHTML = `
+  <table>
+    <thead>
+      <tr>
+        <th style="width:36px;"><input type="checkbox" id="masterCheck" onchange="toggleAll(this.checked)" /></th>
+        <th style="width:28px;">St.</th>
+        <th>Cím</th>
+        <th style="width:160px;">URL</th>
+        <th style="width:130px;">Kategória</th>
+        <th style="width:100px;">Alkat. A</th>
+        <th style="width:100px;">Alkat. B</th>
+        <th>Megjegyzés</th>
+        <th style="width:36px;"></th>
+      </tr>
+    </thead>
+    <tbody>
+      ${items.map((item, idx) => renderRow(item, idx)).join('')}
+    </tbody>
+  </table>`;
+
+  // Master checkbox state
+  const mc = document.getElementById('masterCheck');
+  if (mc) {
+    mc.indeterminate = checked.size > 0 && checked.size < items.length;
+    mc.checked = checked.size === items.length;
+  }
+}
+
+function renderRow(item, idx) {
+  const cs = CAT_STYLES[item.category] || CAT_STYLES['Egyéb2'];
+  const isChecked = checked.has(idx);
+  const statusIcon = item._status === 'ok' ? '✅' : item._status === 'err' ? '⚠️' : '<span class="spinner"></span>';
+  const catOpts = CATS.map(c => `<option value="${c}" ${c === item.category ? 'selected' : ''}>${c}</option>`).join('');
+
+  return `<tr id="row-${idx}" style="${!isChecked ? 'opacity:.45;' : ''}">
+    <td><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRow(${idx}, this.checked)" /></td>
+    <td class="status-icon" title="${item._status}">${statusIcon}</td>
+    <td>
+      <input class="inline-input" value="${escHtml(item.title || '')}"
+        onchange="items[${idx}].title = this.value" style="min-width:180px;" />
+    </td>
+    <td>
+      <a href="${escHtml(item.url)}" target="_blank"
+        style="color:var(--accent2);font-size:.75rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:155px;"
+        title="${escHtml(item.url)}">${getDomainFallback(item.url)}</a>
+    </td>
+    <td>
+      <select onchange="items[${idx}].category = this.value; renderTable();"
+        style="background:${cs.bg};color:${cs.color};border-color:transparent;border-radius:14px;padding:3px 8px;font-size:.75rem;font-weight:600;font-family:inherit;outline:none;cursor:pointer;">
+        ${catOpts}
+      </select>
+    </td>
+    <td>
+      <input class="inline-input" value="${escHtml(item.categoryA || '')}"
+        onchange="items[${idx}].categoryA = this.value" placeholder="Alkat. A" />
+    </td>
+    <td>
+      <input class="inline-input" value="${escHtml(item.categoryB || '')}"
+        onchange="items[${idx}].categoryB = this.value" placeholder="Alkat. B" />
+    </td>
+    <td>
+      <input class="inline-input" value="${escHtml(item.note || '')}"
+        onchange="items[${idx}].note = this.value" placeholder="megjegyzés..." />
+    </td>
+    <td>
+      <button onclick="removeItem(${idx})" title="Eltávolítás"
+        style="background:transparent;border:none;color:var(--red);cursor:pointer;font-size:.9rem;padding:2px 4px;">✕</button>
+    </td>
+  </tr>`;
+}
+
+// ── Selection ─────────────────────────────────────────────────────────────
+function toggleRow(idx, val) {
+  val ? checked.add(idx) : checked.delete(idx);
+  renderTable();
+}
+function toggleAll(val) {
+  checked = val ? new Set(items.map((_,i) => i)) : new Set();
+  renderTable();
+}
+function selectAll()  { checked = new Set(items.map((_,i) => i)); renderTable(); }
+function selectNone() { checked = new Set(); renderTable(); }
+
+function removeItem(idx) {
+  items.splice(idx, 1);
+  checked = new Set([...checked].filter(i => i !== idx).map(i => i > idx ? i-1 : i));
+  renderTable();
+  document.getElementById('saveBtn').disabled = items.length === 0;
+}
+
+function removeChecked() {
+  const sorted = [...checked].sort((a,b) => b-a);
+  sorted.forEach(idx => items.splice(idx, 1));
+  checked = new Set();
+  renderTable();
+}
+
+// ── Save & rebuild IDs ────────────────────────────────────────────────────
+async function saveItems() {
+  const toSave = items.filter((_, idx) => checked.has(idx));
+  if (!toSave.length) { toast('Nincs kijelölt elem!', 'warn'); return; }
+
+  const targetFile = mode === 'existing'
+    ? document.getElementById('fileSelect').value
+    : sanitizeFilename(document.getElementById('newFileName').value);
+
+  if (!targetFile) { toast('Válassz célfájlt!', 'err'); return; }
+
+  document.getElementById('saveBtn').disabled = true;
+
+  try {
+    let existing = [];
+    if (mode === 'existing') {
+      try {
+        const r = await fetch(`${API}/${targetFile}`);
+        const j = await r.json();
+        existing = j.data || [];
+      } catch { /* demo mode */ }
+    }
+
+    // Merge + rebuild IDs
+    const merged = [...existing, ...toSave.map(item => ({
+      title: item.title,
+      url: item.url,
+      category: item.category,
+      categoryA: item.categoryA || '',
+      categoryB: item.categoryB || '',
+      showDate: '',
+      note: item.note || '',
+    }))];
+
+    // ── ID újraépítés ──
+    const rebuilt = merged.map((item, i) => ({ ...item, id: i + 1 }));
+
+    // Try to save to backend
+    try {
+      await fetch(`${API}/${targetFile}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(rebuilt),
+      });
+      toast(`✅ ${toSave.length} elem mentve → ${targetFile} · ID-k újraépítve (1–${rebuilt.length})`, 'ok');
+    } catch {
+      // Demo mode — show what would be saved
+      console.log('Would save:', rebuilt);
+      toast(`✅ (Demo) ${toSave.length} elem · ID-k újraépítve 1–${rebuilt.length}`, 'ok');
+    }
+
+    // Remove saved items from list
+    const savedIdxs = [...checked].sort((a,b) => b-a);
+    savedIdxs.forEach(idx => items.splice(idx, 1));
+    checked = new Set();
+    renderTable();
+    document.getElementById('saveBtn').disabled = items.length === 0;
+
+  } catch(e) {
+    toast('Mentési hiba: ' + e.message, 'err');
+    document.getElementById('saveBtn').disabled = false;
+  }
+}
+
+function sanitizeFilename(name) {
+  let n = name.trim().replace(/[^a-zA-Z0-9_\-\.]/g, '-').toLowerCase();
+  if (!n.endsWith('.json')) n += '.json';
+  return n;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function toast(msg, type='ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = ''; }, 3500);
+}
+
+// Init
+updateUrlCount();
+loadFileList();
+
+async function loadFileList() {
+  const sel = document.getElementById('fileSelect');
+  try {
+    const r = await fetch(`${API}/files`);
+    const j = await r.json();
+    const files = j.files || [];
+    sel.innerHTML = '<option value="">— Fájl kiválasztása —</option>';
+    files.forEach(f => {
+      const opt = document.createElement('option');
+      opt.value = f; opt.textContent = f;
+      sel.appendChild(opt);
+    });
+    if (files.length === 0) {
+      sel.innerHTML = '<option value="">Nincs fájl a szerveren</option>';
+    }
+  } catch {
+    sel.innerHTML = '<option value="">⚠ Szerver nem elérhető</option>';
+    const meta = document.getElementById('fileMeta');
+    meta.style.display = '';
+    meta.textContent = 'Backend nem fut — mentéskor demo módban működik.';
+  }
+}
+</script>
+<script src="weather-widget.js"></script>
+</body>
+</html>

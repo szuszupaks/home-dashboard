@@ -1,0 +1,13 @@
+{
+  "kartyalist": [
+    {
+      "uuid": "4003",
+      "group": "mermaid",
+      "name": "Minta (mermaid)",
+      "path": "/data/Adatok/mermaid/minta.mmd",
+      "note": "Mintafájl.",
+      "datecrate": "2026-01-01",
+      "dateupdate": "2026-01-01"
+    }
+  ]
+}

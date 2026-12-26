@@ -1,0 +1,17 @@
+{
+  "kartyalist": [
+    {
+      "uuid": "2003",
+      "group": "Windows",
+      "kartya": "Windows",
+      "name": "Asztal",
+      "path": "C:\\Users\\minta\\Desktop",
+      "note": "",
+      "tags": [
+        "alap"
+      ],
+      "datecrate": "2026-01-01",
+      "dateupdate": "2026-01-01"
+    }
+  ]
+}

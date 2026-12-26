@@ -1,0 +1,16 @@
+{
+  "kartyalist": [
+    {
+      "uuid": "1004",
+      "group": "Munka-Script",
+      "kartya": "Munka-Script",
+      "name": "Napi mappa",
+      "description": "Mappa a mai dátummal.",
+      "lang": "bash",
+      "code": "mkdir -p \"$(date +%Y-%m-%d)\"",
+      "files": [],
+      "datecrate": "2026-01-01",
+      "dateupdate": "2026-01-01"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "kartyalist": [
+    {
+      "uuid": "4004",
+      "group": "html",
+      "name": "Minta (html)",
+      "path": "/data/Adatok/html/minta.html",
+      "note": "Mintafájl.",
+      "datecrate": "2026-01-01",
+      "dateupdate": "2026-01-01"
+    }
+  ]
+}

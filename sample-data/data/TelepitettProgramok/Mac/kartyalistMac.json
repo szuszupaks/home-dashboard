@@ -1,0 +1,17 @@
+{
+  "kartyalist": [
+    {
+      "uuid": "3001",
+      "group": "Mac",
+      "kartya": "Mac",
+      "name": "Firefox",
+      "path": "/Applications/Firefox.app",
+      "note": "Böngésző.",
+      "tags": [
+        "web"
+      ],
+      "datecrate": "2026-01-01",
+      "dateupdate": "2026-01-01"
+    }
+  ]
+}

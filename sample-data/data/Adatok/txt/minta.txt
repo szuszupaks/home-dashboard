@@ -1,0 +1,4 @@
+Bevásárlólista:
+- kenyér
+- tej
+- alma

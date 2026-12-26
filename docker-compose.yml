@@ -1,0 +1,29 @@
+services:
+  backend:
+    build: ./backend
+    container_name: home-dashboard-backend
+    working_dir: /app
+    ports:
+      - "127.0.0.1:5001:5001"   # csak erről a gépről; a hálózatról az nginx /api/ útvonalán érhető el
+    environment:
+      - DASHBOARD_ORIGINS=${DASHBOARD_ORIGINS:-http://localhost:8084,http://127.0.0.1:8084}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - GITHUB_REPO=${GITHUB_REPO:-}
+    volumes:
+      - ./backend:/app
+      - ./data:/data
+      - ./db:/db
+      - ${FILES_DIR:-./files}:/nas:ro
+    restart: unless-stopped
+
+  frontend:
+    image: nginx:alpine
+    container_name: home-dashboard-frontend
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:8084:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+    restart: unless-stopped

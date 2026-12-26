@@ -1,0 +1,13 @@
+# Saját adatok és beállítások: soha ne kerüljenek a repóba
+/data/
+/db/
+/files/*
+!/files/.gitkeep
+.env
+
+.DS_Store
+._*
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/

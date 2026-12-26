@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parancsok – Home Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <style>
+    /* ── Alap tokenek ── */
+    :root {
+      --bg: #0f1117; --surface: #1a1d27; --surface2: #22263a;
+      --border: #2e3250; --text: #e2e8f0; --text-muted: #8892b0;
+      --accent: #6c63ff; --accent2: #a78bfa;
+      --green: #22c55e; --red: #ef4444; --yellow: #f59e0b;
+      --radius: 8px; --shadow: 0 2px 12px rgba(0,0,0,.35); --font-base: 15px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif; font-size: var(--font-base);
+      background: var(--bg); color: var(--text);
+      height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    #app-header {
+      height: 52px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; padding: 0 16px;
+      flex-shrink: 0; box-shadow: var(--shadow); z-index: 100; gap: 16px;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .header-right { display: flex; align-items: center; gap: 6px; }
+    .header-nav { display: flex; align-items: center; gap: 4px; flex: 1; }
+    .app-title {
+      font-weight: 700; font-size: 1.05em;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-tab {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 14px; border-radius: var(--radius); font-size: .85em;
+      font-weight: 600; cursor: pointer; border: 1px solid transparent;
+      background: transparent; color: var(--text-muted);
+      transition: all .15s; font-family: inherit; text-decoration: none; white-space: nowrap;
+    }
+    .nav-tab:hover { background: var(--surface2); color: var(--text); border-color: var(--border); }
+    .nav-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .icon-btn { font-size: 1.2em; border: none; background: transparent; color: var(--text-muted); padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+
+    /* ── SZUB-NAV TABOK (Parancsok / Útvonalak) ── */
+    #mode-tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+    .mode-tab {
+      padding: 5px 14px; border-radius: var(--radius); font-size: .83em;
+      font-weight: 600; cursor: pointer; border: 1px solid transparent;
+      background: transparent; color: var(--text-muted);
+      transition: all .15s; font-family: inherit; white-space: nowrap;
+    }
+    .mode-tab:hover { background: var(--surface2); color: var(--text); border-color: var(--border); }
+    .mode-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* ── KÖZÖS LAYOUT ── */
+    #main-layout {
+      display: flex; flex: 1; overflow: hidden;
+      height: calc(100vh - 52px - 40px);
+    }
+
+    /* ── SIDEBAR ── */
+    .pd-sidebar {
+      width: 240px; flex-shrink: 0;
+      background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .sidebar-head {
+      padding: 10px 12px 8px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .sidebar-label {
+      font-size: .7rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .07em; color: var(--text-muted); margin-bottom: 8px;
+    }
+    .sidebar-search { position: relative; }
+    .sidebar-search input {
+      width: 100%; padding: 6px 8px 6px 26px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; color: var(--text); font-size: .75rem;
+      outline: none; font-family: inherit;
+    }
+    .sidebar-search input:focus { border-color: var(--accent); }
+    .sidebar-search .si { position: absolute; left: 7px; top: 50%; transform: translateY(-50%); font-size: .72rem; color: var(--text-muted); }
+    .sidebar-list { flex: 1; overflow-y: auto; padding: 6px; }
+    .sidebar-foot { padding: 8px; border-top: 1px solid var(--border); flex-shrink: 0; }
+
+    /* Group */
+    .item-group { margin-bottom: 2px; }
+    .group-header {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 8px; border-radius: 6px; cursor: pointer;
+      font-size: .8em; font-weight: 600; color: var(--text);
+      transition: background .12s; user-select: none;
+    }
+    .group-header:hover, .group-header.open { background: var(--surface2); }
+    .g-arrow { font-size: .6em; color: var(--text-muted); transition: transform .2s; }
+    .group-header.open .g-arrow { transform: rotate(90deg); }
+    .g-name { flex: 1; }
+    .g-count { font-size: .68em; color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0 5px; }
+    .group-items { display: none; padding-left: 8px; }
+    .item-group.open .group-items { display: block; }
+
+    /* Item */
+    .list-item {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 8px; border-radius: 6px; cursor: pointer;
+      font-size: .82em; color: var(--text); transition: background .12s; margin-bottom: 1px;
+    }
+    .list-item:hover { background: var(--surface2); }
+    .list-item.active { background: var(--accent); color: #fff; }
+    .li-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .li-badge {
+      font-size: .62em; border-radius: 5px; padding: 1px 5px; flex-shrink: 0; font-weight: 600;
+    }
+    .list-item.active .li-badge { background: rgba(255,255,255,.2); color: #fff; }
+    .badge-mac  { background: #1a2d3b; color: #7dd3fc; border: 1px solid #7dd3fc44; }
+    .badge-win  { background: #1e3a5f; color: #60a5fa; border: 1px solid #60a5fa44; }
+    .badge-work { background: #1f2d1f; color: #86efac; border: 1px solid #86efac44; }
+    .badge-nas  { background: #2d1f2d; color: #d8b4fe; border: 1px solid #d8b4fe44; }
+
+    /* ── CONTENT ── */
+    #content-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Welcome */
+    .pd-welcome {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+    }
+    .welcome-inner { text-align: center; color: var(--text-muted); }
+    .welcome-inner .icon { font-size: 3.5em; margin-bottom: 14px; }
+    .welcome-inner h2 { font-size: 1.1em; margin-bottom: 8px; color: var(--text); font-weight: 600; }
+    .welcome-inner p { font-size: .88em; }
+
+    /* Editor header */
+    .editor-header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 10px 16px; display: flex; align-items: center; gap: 10px;
+      flex-shrink: 0; flex-wrap: wrap;
+    }
+    .item-badge { font-size: .72em; font-weight: 700; border-radius: 6px; padding: 3px 9px; flex-shrink: 0; }
+    .name-input {
+      flex: 1; background: transparent; border: none; border-bottom: 1px solid transparent;
+      color: var(--text); font-size: 1em; font-weight: 700; font-family: inherit;
+      outline: none; min-width: 120px; transition: border-color .15s;
+    }
+    .name-input:focus { border-bottom-color: var(--accent); }
+    .item-meta { font-size: .72rem; color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
+    .item-id   { font-size: .7rem; color: #3e4270; font-family: monospace; flex-shrink: 0; }
+
+    /* Footer */
+    .editor-footer {
+      padding: 8px 14px; border-top: 1px solid var(--border);
+      background: var(--surface); display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+    .saved-ind { font-size: .72rem; color: var(--green); margin-left: auto; opacity: 0; transition: opacity .3s; }
+    .saved-ind.show { opacity: 1; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 14px; border-radius: var(--radius); font-size: .8rem;
+      font-weight: 600; cursor: pointer; border: none; font-family: inherit; transition: all .15s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #7c73ff; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-success:hover { background: #16a34a; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: #323660; }
+    .btn-sm { padding: 4px 10px; font-size: .75rem; }
+
+    /* ══ SCRIPTS ══ */
+    #scripts-view, #paths-view { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+    #scripts-view.active, #paths-view.active { display: flex; }
+
+    /* Split pane */
+    .split-pane {
+      display: grid; grid-template-columns: 1fr 2fr;
+      flex: 1; overflow: hidden;
+    }
+    .desc-pane {
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .code-pane {
+      display: flex; flex-direction: column; overflow: hidden; background: #1c1e2a;
+    }
+    .pane-header {
+      padding: 7px 12px; border-bottom: 1px solid var(--border);
+      font-size: .72rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .07em; color: var(--text-muted); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .pane-btn {
+      font-size: .68rem; padding: 2px 7px; border-radius: 5px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface2); color: var(--text-muted);
+      font-family: inherit; transition: all .15s;
+    }
+    .pane-btn:hover { color: var(--text); border-color: var(--accent); }
+    .pane-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .lang-sel {
+      background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+      border-radius: 5px; padding: 2px 6px; font-size: .68rem; font-family: inherit; cursor: pointer; outline: none;
+    }
+    #desc-ta, #code-ta {
+      flex: 1; width: 100%; padding: 14px; resize: none; border: none; outline: none;
+      font-family: inherit; line-height: 1.65; font-size: .85rem;
+    }
+    #desc-ta { background: var(--surface2); color: var(--text); }
+    #code-ta {
+      background: #1c1e2a; color: #abb2bf;
+      font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: .82rem; tab-size: 2;
+    }
+    #desc-disp { flex: 1; overflow-y: auto; padding: 14px; font-size: .85rem; line-height: 1.65; }
+    #desc-disp p { margin-bottom: 8px; }
+    #code-disp { flex: 1; overflow: auto; margin: 0; }
+    #code-disp code { font-size: .82rem; line-height: 1.6; font-family: 'JetBrains Mono','Fira Code','Consolas',monospace; }
+    .hljs { background: #1c1e2a !important; }
+    .hidden { display: none !important; }
+
+    /* ══ PATHS ══ */
+    .path-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .field-block { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .field-label {
+      padding: 8px 14px; font-size: .72rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .07em; color: var(--text-muted); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .field-actions { display: flex; gap: 5px; }
+    .act-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 6px; font-size: .72rem; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface2);
+      color: var(--text-muted); font-family: inherit; transition: all .15s; white-space: nowrap;
+    }
+    .act-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .path-val-input {
+      width: 100%; padding: 12px 14px; background: transparent; border: none;
+      color: var(--accent2); font-size: .9rem;
+      font-family: 'JetBrains Mono','Fira Code','Consolas',monospace;
+      font-weight: 500; outline: none;
+    }
+    .path-val-input:focus { background: var(--surface2); }
+    .path-val-input::placeholder { color: #3e4270; font-weight: 400; }
+    .note-ta {
+      width: 100%; padding: 12px 14px; min-height: 90px; background: transparent;
+      border: none; resize: none; color: var(--text); font-size: .85rem;
+      font-family: inherit; line-height: 1.65; outline: none;
+    }
+    .note-ta:focus { background: var(--surface2); }
+    .note-ta::placeholder { color: #3e4270; }
+    .tags-wrap { padding: 8px 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ptag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 14px; font-size: .72rem; font-weight: 600;
+      background: var(--surface2); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .ptag .tdel { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: .7rem; padding: 0 1px; }
+    .ptag .tdel:hover { color: var(--red); }
+    .tag-inp {
+      background: transparent; border: 1px dashed var(--border); border-radius: 14px;
+      color: var(--text-muted); font-size: .72rem; padding: 3px 9px; outline: none;
+      font-family: inherit; width: 80px; transition: all .15s;
+    }
+    .tag-inp:focus { border-color: var(--accent); color: var(--text); width: 110px; }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 999;
+      padding: 10px 16px; border-radius: 10px; font-size: .82rem; font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,.5); transform: translateY(80px); opacity: 0;
+      transition: all .25s ease; pointer-events: none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.ok { background: var(--green); color: #fff; }
+    #toast.err { background: var(--red); color: #fff; }
+    #toast.warn { background: var(--yellow); color: #1a1a1a; }
+
+    /* Modal */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 500; align-items: center; justify-content: center; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; width: 420px; max-width: 96vw; box-shadow: 0 24px 80px rgba(0,0,0,.55); animation: popIn .18s ease; }
+    @keyframes popIn { from { transform: scale(.93); opacity:0 } to { transform: scale(1); opacity:1 } }
+    .modal h2 { font-size: .95rem; font-weight: 600; color: var(--accent2); margin-bottom: 18px; }
+    .form-row { margin-bottom: 14px; }
+    .form-row label { display: block; font-size: .75rem; color: var(--text-muted); margin-bottom: 5px; }
+    .form-row input, .form-row select, .form-row textarea {
+      width: 100%; padding: 8px 10px; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text); font-size: .85rem; outline: none; font-family: inherit;
+    }
+    .form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color: var(--accent); }
+    .form-row textarea { resize: vertical; min-height: 60px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  </style>
+  <script src="config.js"></script>
+  <script src="i18n-en.js?v=1"></script>
+  <script src="i18n.js?v=1"></script>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="app-header">
+  <div class="header-left">
+    <span class="app-title">Home Dashboard</span>
+  </div>
+  <nav class="header-nav">
+    <a href="index.html" class="nav-tab">🖼 Képek</a>
+    <a href="jsoneditor.html" class="nav-tab">🔗 HTML</a>
+    <a href="parancsok.html" class="nav-tab active">⌨ Parancsok</a>
+  </nav>
+  <div class="header-right">
+    <div id="weather-widget" data-weather="47.4979,19.0402" data-weather-refresh="15"></div>
+    <button id="admin-open-btn" class="icon-btn" title="Admin beállítások" style="font-size:1.2em;border:none;background:transparent;color:var(--text-muted);padding:4px 8px;border-radius:6px;cursor:pointer;">⚙</button>
+  </div>
+</header>
+
+<!-- SZUB TABOK -->
+<div id="mode-tabs">
+  <button class="mode-tab active" id="tab-scripts" onclick="switchMode('scripts')">⌨ Parancsok</button>
+  <button class="mode-tab" id="tab-paths" onclick="switchMode('paths')">📁 Útvonalak</button>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div id="main-layout">
+
+  <!-- ══ SCRIPTS SIDEBAR ══ -->
+  <nav class="pd-sidebar" id="scripts-sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-label">Parancsok</div>
+      <div class="sidebar-search">
+        <span class="si">🔍</span>
+        <input type="text" id="scriptSearch" placeholder="Keresés..." oninput="filterScripts()" />
+      </div>
+    </div>
+    <div class="sidebar-list" id="scripts-list"></div>
+    <div class="sidebar-foot">
+      <button class="btn btn-success btn-sm" style="width:100%;" onclick="openNewScriptModal()">＋ Új script</button>
+    </div>
+  </nav>
+
+  <!-- ══ PATHS SIDEBAR ══ -->
+  <nav class="pd-sidebar" id="paths-sidebar" style="display:none;">
+    <div class="sidebar-head">
+      <div class="sidebar-label">Útvonalak</div>
+      <div class="sidebar-search">
+        <span class="si">🔍</span>
+        <input type="text" id="pathSearch" placeholder="Keresés..." oninput="filterPaths()" />
+      </div>
+    </div>
+    <div class="sidebar-list" id="paths-list"></div>
+    <div class="sidebar-foot">
+      <button class="btn btn-success btn-sm" style="width:100%;" onclick="openNewPathModal()">＋ Új útvonal</button>
+    </div>
+  </nav>
+
+  <!-- ══ CONTENT ══ -->
+  <div id="content-wrap">
+
+    <!-- SCRIPTS VIEW -->
+    <div id="scripts-view" class="active">
+      <div class="pd-welcome" id="script-welcome">
+        <div class="welcome-inner">
+          <div class="icon">⌨</div>
+          <h2>Válassz egy scriptet a bal listából</h2>
+          <p>Vagy hozz létre újat a ＋ gombbal.</p>
+        </div>
+      </div>
+      <div id="script-editor" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+        <div class="editor-header">
+          <span id="script-badge" class="item-badge badge-mac">Mac</span>
+          <input type="text" class="name-input" id="script-name" placeholder="Script neve..." />
+          <span class="item-meta" id="script-meta">—</span>
+          <span class="item-id" id="script-id"></span>
+        </div>
+        <div class="split-pane">
+          <div class="desc-pane">
+            <div class="pane-header">
+              <span>Leírás</span>
+              <button class="pane-btn active" id="desc-edit-btn" onclick="setDescMode('edit')">Szerkesztés</button>
+            </div>
+            <textarea id="desc-ta" placeholder="Mit csinál ez a script?&#10;&#10;Pl:&#10;• Biztonsági másolatot készít&#10;• Futtatás: bash script.sh"></textarea>
+            <div id="desc-disp" class="hidden"></div>
+          </div>
+          <div class="code-pane">
+            <div class="pane-header" style="background:#1c1e2a;">
+              <span>Script</span>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <select class="lang-sel" id="langSelect" onchange="onLangChange()">
+                  <option value="bash">bash</option>
+                  <option value="powershell">powershell</option>
+                  <option value="python">python</option>
+                  <option value="javascript">javascript</option>
+                  <option value="shell">shell</option>
+                  <option value="plaintext">text</option>
+                </select>
+                <button class="pane-btn active" id="code-edit-btn" onclick="setCodeMode('edit')" style="background:var(--surface2);">Szerkesztés</button>
+                <button class="pane-btn" id="code-view-btn" onclick="setCodeMode('view')" style="background:var(--surface2);">Highlight</button>
+              </div>
+            </div>
+            <textarea id="code-ta" placeholder="# Ide írd a scriptet..."></textarea>
+            <pre id="code-disp" class="hidden"><code id="code-hl"></code></pre>
+          </div>
+        </div>
+        <div class="editor-footer">
+          <button class="btn btn-primary btn-sm" onclick="saveScript()">💾 Mentés</button>
+          <button class="btn btn-ghost btn-sm" onclick="copyCode()">📋 Másolás</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteScript()">🗑 Törlés</button>
+          <span class="saved-ind" id="script-saved">✓ Mentve</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATHS VIEW -->
+    <div id="paths-view">
+      <div class="pd-welcome" id="path-welcome">
+        <div class="welcome-inner">
+          <div class="icon">📁</div>
+          <h2>Válassz egy útvonalat a bal listából</h2>
+          <p>Vagy hozz létre újat a ＋ gombbal.</p>
+        </div>
+      </div>
+      <div id="path-editor" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+        <div class="editor-header">
+          <span id="path-badge" class="item-badge badge-mac">Mac</span>
+          <input type="text" class="name-input" id="path-name" placeholder="Útvonal neve..." />
+          <span class="item-meta" id="path-meta">—</span>
+          <span class="item-id" id="path-id"></span>
+        </div>
+        <div class="path-body">
+          <div class="field-block">
+            <div class="field-label">
+              <span>📍 Elérési út</span>
+              <div class="field-actions">
+                <button class="act-btn" id="finder-btn" onclick="openFinder()">🔍 Megnyitás Finderben</button>
+                <button class="act-btn" onclick="copyPathVal()">📋 Másolás</button>
+              </div>
+            </div>
+            <input type="text" class="path-val-input" id="path-val" placeholder="/Volumes/..." />
+          </div>
+          <div class="field-block">
+            <div class="field-label"><span>📝 Megjegyzés</span></div>
+            <textarea class="note-ta" id="path-note" placeholder="Mire való, mikor kell használni..."></textarea>
+          </div>
+          <div class="field-block">
+            <div class="field-label"><span>🏷 Címkék</span></div>
+            <div class="tags-wrap" id="tags-wrap">
+              <input type="text" class="tag-inp" id="tag-inp" placeholder="＋ Címke" onkeydown="addTag(event)" />
+            </div>
+          </div>
+        </div>
+        <div class="editor-footer">
+          <button class="btn btn-primary btn-sm" onclick="savePath()">💾 Mentés</button>
+          <button class="btn btn-ghost btn-sm" onclick="copyPathVal()">📋 Másolás</button>
+          <button class="btn btn-danger btn-sm" onclick="deletePath()">🗑 Törlés</button>
+          <span class="saved-ind" id="path-saved">✓ Mentve</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SCRIPT MODAL -->
+<div class="modal-bg" id="newScriptModal" onclick="if(event.target===this)closeScriptModal()">
+  <div class="modal">
+    <h2>＋ Új script</h2>
+    <div class="form-row"><label>Név</label><input type="text" id="ns-name" placeholder="Script neve..." /></div>
+    <div class="form-row"><label>Csoport</label>
+      <select id="ns-group">
+        <option value="Mac-Script">🍎 Mac-Script</option>
+        <option value="Win-Script">🪟 Win-Script</option>
+        <option value="Munka-Script">💼 Munka-Script</option>
+      </select>
+    </div>
+    <div class="form-row"><label>Nyelv</label>
+      <select id="ns-lang">
+        <option value="bash">bash</option>
+        <option value="powershell">powershell</option>
+        <option value="python">python</option>
+        <option value="javascript">javascript</option>
+        <option value="plaintext">text</option>
+      </select>
+    </div>
+    <div class="form-row"><label>Leírás</label><textarea id="ns-desc" placeholder="Mit csinál?"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeScriptModal()">Mégse</button>
+      <button class="btn btn-success btn-sm" onclick="createScript()">Létrehozás</button>
+    </div>
+  </div>
+</div>
+
+<!-- PATH MODAL -->
+<div class="modal-bg" id="newPathModal" onclick="if(event.target===this)closePathModal()">
+  <div class="modal">
+    <h2>📁 Új útvonal</h2>
+    <div class="form-row"><label>Név</label><input type="text" id="np-name" placeholder="pl. NAS Backup mappa" /></div>
+    <div class="form-row"><label>Rendszer</label>
+      <select id="np-group">
+        <option value="Mac">🍎 Mac</option>
+        <option value="NAS">🏠 NAS</option>
+        <option value="Windows">🪟 Windows</option>
+      </select>
+    </div>
+    <div class="form-row"><label>Elérési út</label><input type="text" id="np-path" placeholder="/Volumes/... vagy \\NAS\..." /></div>
+    <div class="form-row"><label>Megjegyzés</label><textarea id="np-note" placeholder="Mire való?"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closePathModal()">Mégse</button>
+      <button class="btn btn-success btn-sm" onclick="createPath()">Létrehozás</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = window.location.hostname === 'localhost'
+  ? 'http://localhost:5001/api'
+  : '/api';
+
+// ══ STATE ══════════════════════════════════════════════
+let scripts = [];
+let paths   = [];
+let currentScriptId = null;
+let currentPathId   = null;
+let currentTags     = [];
+let currentMode     = 'scripts';
+
+const SCRIPT_GROUPS = {
+  'Mac-Script':   { icon:'🍎', badge:'badge-mac',  label:'Mac'   },
+  'Win-Script':   { icon:'🪟', badge:'badge-win',  label:'Win'   },
+  'Munka-Script': { icon:'💼', badge:'badge-work', label:'Munka' },
+};
+const PATH_GROUPS = {
+  'Mac':     { icon:'🍎', badge:'badge-mac', label:'Mac' },
+  'NAS':     { icon:'🏠', badge:'badge-nas', label:'NAS' },
+  'Windows': { icon:'🪟', badge:'badge-win', label:'Win' },
+};
+
+// ══ INIT ═══════════════════════════════════════════════
+async function init() {
+  await Promise.all([loadScripts(), loadPaths()]);
+  // URL param alapján nyitjuk a megfelelő módot
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('mode') === 'paths') switchMode('paths');
+  else switchMode('scripts');
+}
+
+// ══ MODE SWITCH ════════════════════════════════════════
+function switchMode(mode) {
+  currentMode = mode;
+  document.getElementById('tab-scripts').classList.toggle('active', mode === 'scripts');
+  document.getElementById('tab-paths').classList.toggle('active', mode === 'paths');
+  document.getElementById('scripts-sidebar').style.display = mode === 'scripts' ? '' : 'none';
+  document.getElementById('paths-sidebar').style.display   = mode === 'paths'   ? '' : 'none';
+  document.getElementById('scripts-view').classList.toggle('active', mode === 'scripts');
+  document.getElementById('paths-view').classList.toggle('active', mode === 'paths');
+  if (mode === 'scripts') renderScriptsList();
+  else renderPathsList();
+}
+
+// ══ SCRIPTS API ════════════════════════════════════════
+async function loadScripts() {
+  try {
+    const groups = ['Mac-Script', 'Win-Script', 'Munka-Script'];
+    const results = await Promise.all(groups.map(g => fetch(`${API}/scripts/${g}`).then(r => r.json())));
+    scripts = groups.flatMap((g, i) => results[i].map(s => ({ ...s, group: g })));
+  } catch { scripts = []; }
+  renderScriptsList();
+}
+
+async function saveScriptToAPI(s) {
+  try {
+    await fetch(`${API}/scripts/${s.group}/${s.uuid}`, {
+      method: 'PUT', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(s)
+    });
+  } catch { toast('API hiba — script nem mentve a szerverre!', 'err'); }
+}
+
+async function deleteScriptFromAPI(s) {
+  try {
+    await fetch(`${API}/scripts/${s.group}/${s.uuid}`, { method: 'DELETE' });
+  } catch {}
+}
+
+// ══ SCRIPTS UI ═════════════════════════════════════════
+function renderScriptsList(q = '') {
+  const el = document.getElementById('scripts-list');
+  q = (document.getElementById('scriptSearch')?.value || q).toLowerCase();
+  el.innerHTML = Object.entries(SCRIPT_GROUPS).map(([group, meta]) => {
+    const items = scripts.filter(s =>
+      s.group === group &&
+      (!q || s.name.toLowerCase().includes(q) || (s.description||'').toLowerCase().includes(q))
+    );
+    const open = !q || items.length > 0;
+    return `<div class="item-group ${open?'open':''}" id="sg-${grpId(group)}">
+      <div class="group-header ${open?'open':''}" onclick="toggleGroup('sg-${grpId(group)}')">
+        <span>${meta.icon}</span><span class="g-name">${group}</span>
+        <span class="g-count">${items.length}</span><span class="g-arrow">▶</span>
+      </div>
+      <div class="group-items">
+        ${items.map(s => `<div class="list-item ${s.uuid===currentScriptId?'active':''}"
+          onclick="selectScript('${s.uuid}')">
+          <span class="li-name">${escHtml(s.name || s.uuid || '—')}</span>
+          <span class="li-badge ${meta.badge}">${meta.label}</span>
+        </div>`).join('') || `<div style="padding:8px;font-size:.75rem;color:var(--text-muted);">${q?'Nincs találat.':'Nincs script.'}</div>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectScript(id) {
+  currentScriptId = id;
+  const s = scripts.find(s => s.uuid === id);
+  if (!s) return;
+  renderScriptsList();
+  const meta = SCRIPT_GROUPS[s.group];
+  document.getElementById('script-badge').className = `item-badge ${meta.badge}`;
+  document.getElementById('script-badge').textContent = meta.label;
+  document.getElementById('script-name').value = s.name;
+  document.getElementById('script-id').textContent = '#' + s.uuid;
+  document.getElementById('script-meta').textContent = 'Módosítva: ' + fmtDate(s.modifiedAt);
+  document.getElementById('desc-ta').value = s.description || '';
+  document.getElementById('code-ta').value = s.code || '';
+  document.getElementById('langSelect').value = s.lang || 'bash';
+  setDescMode('edit'); setCodeMode('edit');
+  document.getElementById('script-welcome').style.display = 'none';
+  const ed = document.getElementById('script-editor');
+  ed.style.display = 'flex';
+  document.getElementById('script-saved').classList.remove('show');
+}
+
+function filterScripts() { renderScriptsList(); }
+
+function setDescMode(mode) {
+  const ta = document.getElementById('desc-ta');
+  const dp = document.getElementById('desc-disp');
+  const eb = document.getElementById('desc-edit-btn');
+  if (mode === 'edit') {
+    ta.classList.remove('hidden'); dp.classList.add('hidden'); eb.classList.add('active');
+  } else {
+    dp.innerHTML = ta.value.split('\n').map(l => l ? `<p>${escHtml(l)}</p>` : '').join('');
+    ta.classList.add('hidden'); dp.classList.remove('hidden'); eb.classList.remove('active');
+  }
+}
+
+function setCodeMode(mode) {
+  const ta = document.getElementById('code-ta');
+  const dp = document.getElementById('code-disp');
+  const eb = document.getElementById('code-edit-btn');
+  const vb = document.getElementById('code-view-btn');
+  if (mode === 'edit') {
+    ta.classList.remove('hidden'); dp.classList.add('hidden');
+    eb.classList.add('active'); vb.classList.remove('active');
+  } else {
+    const hl = hljs.highlight(ta.value, { language: document.getElementById('langSelect').value, ignoreIllegals: true });
+    document.getElementById('code-hl').innerHTML = hl.value;
+    ta.classList.add('hidden'); dp.classList.remove('hidden');
+    eb.classList.remove('active'); vb.classList.add('active');
+  }
+}
+
+function onLangChange() {
+  if (!document.getElementById('code-disp').classList.contains('hidden')) setCodeMode('view');
+}
+
+function saveScript() {
+  if (!currentScriptId) return;
+  const idx = scripts.findIndex(s => s.uuid === currentScriptId);
+  if (idx < 0) return;
+  scripts[idx].name = document.getElementById('script-name').value.trim() || scripts[idx].name;
+  scripts[idx].description = document.getElementById('desc-ta').value;
+  scripts[idx].code = document.getElementById('code-ta').value;
+  scripts[idx].lang = document.getElementById('langSelect').value;
+  scripts[idx].modifiedAt = new Date().toISOString();
+  saveScriptToAPI(scripts[idx]);
+  document.getElementById('script-meta').textContent = 'Módosítva: ' + fmtDate(scripts[idx].modifiedAt);
+  renderScriptsList();
+  showSaved('script-saved');
+  toast('💾 Mentve!', 'ok');
+}
+
+function copyCode() {
+  _copyToClipboard(document.getElementById('code-ta').value, () => toast('📋 Vágólapra másolva!', 'ok'));
+}
+
+function deleteScript() {
+  if (!currentScriptId) return;
+  const s = scripts.find(s => s.uuid === currentScriptId);
+  if (!confirm(`Törlöd: "${s?.name}"?`)) return;
+  deleteScriptFromAPI(s);
+  scripts = scripts.filter(s => s.uuid !== currentScriptId);
+  currentScriptId = null;
+  document.getElementById('script-editor').style.display = 'none';
+  document.getElementById('script-welcome').style.display = 'flex';
+  renderScriptsList();
+  toast('🗑 Törölve!', 'ok');
+}
+
+function openNewScriptModal() { document.getElementById('newScriptModal').classList.add('open'); }
+function closeScriptModal()   { document.getElementById('newScriptModal').classList.remove('open'); }
+
+async function createScript() {
+  const name = document.getElementById('ns-name').value.trim();
+  if (!name) { toast('Add meg a script nevét!', 'warn'); return; }
+  const s = {
+    uuid: String(Date.now()),
+    group: document.getElementById('ns-group').value,
+    name,
+    lang: document.getElementById('ns-lang').value,
+    description: document.getElementById('ns-desc').value.trim(),
+    code: '',
+    modifiedAt: new Date().toISOString(),
+  };
+  scripts.push(s);
+  await saveScriptToAPI(s);
+  closeScriptModal();
+  renderScriptsList();
+  selectScript(s.uuid);
+  toast('✅ Script létrehozva!', 'ok');
+  document.getElementById('ns-name').value = '';
+  document.getElementById('ns-desc').value = '';
+}
+
+// ══ PATHS API ══════════════════════════════════════════
+async function loadPaths() {
+  try {
+    const groups = ['Mac', 'NAS', 'Windows'];
+    const results = await Promise.all(groups.map(g => fetch(`${API}/paths/${g}`).then(r => r.json())));
+    paths = groups.flatMap((g, i) => results[i].map(p => ({ ...p, group: g })));
+  } catch { paths = []; }
+  renderPathsList();
+}
+
+async function savePathToAPI(p) {
+  try {
+    await fetch(`${API}/paths/${p.group}/${p.uuid}`, {
+      method: 'PUT', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(p)
+    });
+  } catch { toast('API hiba — útvonal nem mentve!', 'err'); }
+}
+
+async function deletePathFromAPI(p) {
+  try { await fetch(`${API}/paths/${p.group}/${p.uuid}`, { method: 'DELETE' }); } catch {}
+}
+
+// ══ PATHS UI ═══════════════════════════════════════════
+function renderPathsList(q = '') {
+  const el = document.getElementById('paths-list');
+  q = (document.getElementById('pathSearch')?.value || q).toLowerCase();
+  el.innerHTML = Object.entries(PATH_GROUPS).map(([group, meta]) => {
+    const items = paths.filter(p =>
+      p.group === group &&
+      (!q || p.name.toLowerCase().includes(q) ||
+             (p.path||'').toLowerCase().includes(q) ||
+             (p.note||'').toLowerCase().includes(q))
+    );
+    const open = !q || items.length > 0;
+    return `<div class="item-group ${open?'open':''}" id="pg-${group}">
+      <div class="group-header ${open?'open':''}" onclick="toggleGroup('pg-${group}')">
+        <span>${meta.icon}</span><span class="g-name">${group}</span>
+        <span class="g-count">${items.length}</span><span class="g-arrow">▶</span>
+      </div>
+      <div class="group-items">
+        ${items.map(p => `<div class="list-item ${p.uuid===currentPathId?'active':''}"
+          onclick="selectPath('${p.uuid}')">
+          <span style="font-size:.85em;">📁</span>
+          <span class="li-name">${escHtml(p.name || p.uuid || '—')}</span>
+          <span class="li-badge ${meta.badge}">${meta.label}</span>
+        </div>`).join('') || `<div style="padding:8px;font-size:.75rem;color:var(--text-muted);">${q?'Nincs találat.':'Nincs útvonal.'}</div>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectPath(id) {
+  currentPathId = id;
+  const p = paths.find(p => p.uuid === id);
+  if (!p) return;
+  renderPathsList();
+  const meta = PATH_GROUPS[p.group];
+  document.getElementById('path-badge').className = `item-badge badge-${p.group === 'Mac' ? 'mac' : p.group === 'NAS' ? 'nas' : 'win'}`;
+  document.getElementById('path-badge').textContent = meta.label;
+  document.getElementById('path-name').value = p.name;
+  document.getElementById('path-id').textContent = '#' + p.uuid;
+  document.getElementById('path-meta').textContent = 'Módosítva: ' + fmtDate(p.modifiedAt);
+  document.getElementById('path-val').value = p.path || '';
+  document.getElementById('path-note').value = p.note || '';
+  document.getElementById('finder-btn').style.display = p.group === 'Windows' ? 'none' : '';
+  currentTags = [...(p.tags || [])];
+  renderTags();
+  document.getElementById('path-welcome').style.display = 'none';
+  const ed = document.getElementById('path-editor');
+  ed.style.display = 'flex';
+  document.getElementById('path-saved').classList.remove('show');
+}
+
+function filterPaths() { renderPathsList(); }
+
+function renderTags() {
+  const wrap = document.getElementById('tags-wrap');
+  const inp  = document.getElementById('tag-inp');
+  wrap.innerHTML = '';
+  currentTags.forEach((tag, i) => {
+    const s = document.createElement('span');
+    s.className = 'ptag';
+    s.innerHTML = `${escHtml(tag)} <button class="tdel" onclick="removeTag(${i})">×</button>`;
+    wrap.appendChild(s);
+  });
+  wrap.appendChild(inp);
+}
+
+function addTag(e) {
+  if (e.key !== 'Enter' && e.key !== ',') return;
+  e.preventDefault();
+  const val = e.target.value.trim().replace(/,/g,'');
+  if (!val || currentTags.includes(val)) { e.target.value=''; return; }
+  currentTags.push(val);
+  e.target.value = '';
+  renderTags();
+}
+
+function removeTag(i) { currentTags.splice(i, 1); renderTags(); }
+
+function savePath() {
+  if (!currentPathId) return;
+  const idx = paths.findIndex(p => p.uuid === currentPathId);
+  if (idx < 0) return;
+  paths[idx].name = document.getElementById('path-name').value.trim() || paths[idx].name;
+  paths[idx].path = document.getElementById('path-val').value.trim();
+  paths[idx].note = document.getElementById('path-note').value;
+  paths[idx].tags = [...currentTags];
+  paths[idx].modifiedAt = new Date().toISOString();
+  savePathToAPI(paths[idx]);
+  document.getElementById('path-meta').textContent = 'Módosítva: ' + fmtDate(paths[idx].modifiedAt);
+  renderPathsList();
+  showSaved('path-saved');
+  toast('💾 Mentve!', 'ok');
+}
+
+function copyPathVal() {
+  const val = document.getElementById('path-val').value;
+  if (!val) { toast('Nincs útvonal!', 'warn'); return; }
+  _copyToClipboard(val, () => toast('📋 Útvonal másolva!', 'ok'));
+}
+
+function openFinder() {
+  const val = document.getElementById('path-val').value;
+  if (!val) { toast('Nincs útvonal!', 'warn'); return; }
+  // Valódi appban: window.location.href = 'finder://' + val;
+  toast('🔍 Finder: ' + val, 'ok');
+}
+
+function deletePath() {
+  if (!currentPathId) return;
+  const p = paths.find(p => p.uuid === currentPathId);
+  if (!confirm(`Törlöd: "${p?.name}"?`)) return;
+  deletePathFromAPI(p);
+  paths = paths.filter(p => p.uuid !== currentPathId);
+  currentPathId = null;
+  document.getElementById('path-editor').style.display = 'none';
+  document.getElementById('path-welcome').style.display = 'flex';
+  renderPathsList();
+  toast('🗑 Törölve!', 'ok');
+}
+
+function openNewPathModal() { document.getElementById('newPathModal').classList.add('open'); }
+function closePathModal()   { document.getElementById('newPathModal').classList.remove('open'); }
+
+async function createPath() {
+  const name = document.getElementById('np-name').value.trim();
+  if (!name) { toast('Add meg az útvonal nevét!', 'warn'); return; }
+  const p = {
+    uuid: String(Date.now()),
+    group: document.getElementById('np-group').value,
+    name,
+    path: document.getElementById('np-path').value.trim(),
+    note: document.getElementById('np-note').value.trim(),
+    tags: [],
+    modifiedAt: new Date().toISOString(),
+  };
+  paths.push(p);
+  await savePathToAPI(p);
+  closePathModal();
+  renderPathsList();
+  selectPath(p.uuid);
+  toast('✅ Útvonal létrehozva!', 'ok');
+  document.getElementById('np-name').value = '';
+  document.getElementById('np-path').value = '';
+  document.getElementById('np-note').value = '';
+}
+
+// ══ HELPERS ════════════════════════════════════════════
+function _copyToClipboard(text, onSuccess) {
+  if (navigator.clipboard && window.isSecureContext !== false) {
+    navigator.clipboard.writeText(text).then(onSuccess).catch(() => _fallbackCopy(text, onSuccess));
+  } else {
+    _fallbackCopy(text, onSuccess);
+  }
+}
+
+function _fallbackCopy(text, onSuccess) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try {
+    document.execCommand('copy');
+    if (onSuccess) onSuccess();
+  } catch (e) {
+    console.error('Clipboard fallback failed', e);
+  }
+  document.body.removeChild(ta);
+}
+
+function toggleGroup(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+  el.querySelector('.group-header').classList.toggle('open');
+}
+
+function grpId(s) { return s.replace(/[^a-z0-9]/gi,'_'); }
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  try {
+    const d = new Date(iso);
+    return d.toLocaleDateString('hu-HU') + ' ' + d.toLocaleTimeString('hu-HU', {hour:'2-digit',minute:'2-digit'});
+  } catch { return iso; }
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function showSaved(id) {
+  const el = document.getElementById(id);
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+function toast(msg, type='ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = ''; }, 2600);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeScriptModal(); closePathModal(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+    e.preventDefault();
+    if (currentMode === 'scripts' && currentScriptId) saveScript();
+    if (currentMode === 'paths' && currentPathId) savePath();
+  }
+});
+
+init();
+</script>
+<script src="weather-widget.js"></script>
+</body>
+</html>

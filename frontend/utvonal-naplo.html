@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Útvonal-napló – Home Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1117; --surface: #1a1d27; --surface2: #22263a; --border: #2e3250;
+      --accent: #6c63ff; --accent2: #a78bfa; --green: #22c55e; --yellow: #f59e0b; --text: #e2e8f0;
+      --muted: #8892b0; --radius: 8px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    header {
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+      padding: 14px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    header a.back { color: var(--muted); text-decoration: none; font-size: .9rem; }
+    header a.back:hover { color: var(--text); }
+    h1 { font-size: 1.15rem; font-weight: 700; }
+    h1 .grad { background: linear-gradient(135deg, var(--accent2), var(--accent));
+      -webkit-background-clip: text; background-clip: text; color: transparent; }
+    #info { font-size: .82rem; color: var(--muted); }
+    main { padding: 16px 20px; }
+    .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .toolbar input {
+      flex: 1 1 240px; max-width: 420px; background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); border-radius: var(--radius); padding: 7px 10px; font: inherit; font-size: .85rem; outline: none;
+    }
+    .toolbar input:focus { border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: .8rem;
+    }
+    .card:hover { border-color: var(--accent); }
+    .cd-row { display: flex; gap: 6px; align-items: flex-start; }
+    .cd {
+      flex: 1; font-family: ui-monospace, Menlo, monospace; font-size: .76rem; color: var(--accent2);
+      word-break: break-all; background: var(--surface2); padding: 4px 6px; border-radius: 5px;
+    }
+    .copy-btn {
+      flex-shrink: 0; padding: 3px 8px; font-size: .74rem; cursor: pointer; white-space: nowrap;
+      background: var(--accent); color: #fff; border: none; border-radius: 5px;
+    }
+    .copy-btn:hover { filter: brightness(1.15); }
+    .copy-btn.ok { background: var(--green); }
+    .entry { color: var(--text); line-height: 1.35; }
+    .entry .d { color: var(--muted); font-size: .7rem; margin-right: 4px; }
+    .msg { padding: 30px; text-align: center; color: var(--muted); }
+    /* Szerkesztés, visszaírás, szinkronjelzés */
+    .entry .n { white-space: pre-wrap; }
+    .card.dirty { border-left: 3px solid var(--yellow); }
+    .card-foot { display: flex; justify-content: flex-end; }
+    .edit-btn, .btn {
+      padding: 3px 8px; font-size: .74rem; cursor: pointer; border-radius: 5px;
+      background: transparent; color: var(--muted); border: 1px solid var(--border); font-family: inherit;
+    }
+    .edit-btn:hover, .btn:hover { color: var(--text); border-color: var(--accent); }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    .edit-form { display: flex; flex-direction: column; gap: 6px; }
+    .edit-form input, .edit-form textarea {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 5px; padding: 5px 7px; font-size: .78rem; outline: none;
+    }
+    .edit-form input { font-family: ui-monospace, Menlo, monospace; }
+    .edit-form textarea { font-family: inherit; min-height: 90px; resize: vertical; }
+    .edit-form input:focus, .edit-form textarea:focus { border-color: var(--accent); }
+    .edit-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    #pending { font-size: .8rem; color: var(--yellow); }
+    #sync-bar {
+      display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 12px 20px 0;
+      padding: 10px 14px; border-radius: var(--radius); font-size: .85rem;
+      background: rgba(245, 158, 11, .12); border: 1px solid var(--yellow); color: var(--yellow);
+    }
+    #sync-bar.hidden { display: none; }
+    #sync-bar code { color: var(--text); }
+  </style>
+  <script src="config.js"></script>
+  <script src="i18n-en.js?v=1"></script>
+  <script src="i18n.js?v=1"></script>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← Kezdőlap</a>
+  <h1>🧭 <span class="grad">Útvonal-napló</span></h1>
+  <span id="info">Betöltés…</span>
+  <span id="pending"></span>
+  <button class="btn primary" id="writeback-btn" disabled>⤴ Visszaírás a TXT-be</button>
+</header>
+<div id="sync-bar" class="hidden">
+  <span id="sync-text"></span>
+  <button class="btn" id="sync-done-btn">✓ Szinkronizáltam</button>
+</div>
+<main>
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="Keresés útvonalban vagy megjegyzésben…" />
+  </div>
+  <div id="content" class="grid"></div>
+</main>
+
+<script>
+const API = window.location.hostname === 'localhost' ? 'http://localhost:5001/api' : '/api';
+let groups = [];
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// Másolás: async API, http-n (nem biztonságos környezetben) textarea-fallback
+function copyToClipboard(text, btn) {
+  function ok() {
+    btn.textContent = '✓ Másolva'; btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = '📋 Másol'; btn.classList.remove('ok'); }, 1500);
+  }
+  function fallback() {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta); ok();
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(ok).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
+function render() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const list = groups.filter(g => !q || g.path.toLowerCase().includes(q)
+    || g.note.toLowerCase().includes(q));
+  const el = document.getElementById('content');
+  if (!list.length) { el.innerHTML = '<div class="msg">Nincs találat.</div>'; return; }
+  el.innerHTML = list.map(g => {
+    const i = groups.indexOf(g);
+    if (g.id === editingId) {
+      return `<div class="card${g.dirty ? ' dirty' : ''}"><div class="edit-form">
+        <span class="d" style="color:var(--muted);font-size:.7rem">${esc(g.date)}</span>
+        <input id="edit-path" value="${esc(g.path)}" />
+        <textarea id="edit-note" placeholder="Megjegyzés…">${esc(g.note)}</textarea>
+        <div class="edit-actions">
+          <button class="btn" data-act="cancel">Mégse</button>
+          <button class="btn primary" data-act="save" data-i="${i}">Mentés</button>
+        </div></div></div>`;
+    }
+    return `<div class="card${g.dirty ? ' dirty' : ''}">
+      <div class="cd-row"><span class="cd">${esc(g.cd)}</span>
+        <button class="copy-btn" data-i="${i}">📋 Másol</button></div>
+      <div class="entry"><span class="d">${esc(g.date)}</span><span class="n">${esc(g.note || '—')}</span></div>
+      <div class="card-foot"><button class="edit-btn" data-act="edit" data-i="${i}">✏️ Szerkeszt</button></div>
+    </div>`;
+  }).join('');
+}
+
+// ── Szerkesztés, visszaírás, szinkronjelzés ─────────────────────────────
+let editingId = null;
+let state = {};
+
+function renderStatus() {
+  const n = groups.filter(g => g.dirty).length;
+  document.getElementById('pending').textContent = n ? `${n} módosítás vár visszaírásra` : '';
+  document.getElementById('writeback-btn').disabled = !n;
+  const bar = document.getElementById('sync-bar');
+  bar.classList.toggle('hidden', !state.sync_pending);
+  if (state.sync_pending) {
+    const t = (state.written_at || '').replace('T', ' ').slice(0, 16);
+    document.getElementById('sync-text').innerHTML =
+      `⚠ Visszaírva ${esc(t)} — szinkronizáld a Mac <code>~/Documents/utvonal-naplo.txt</code> példányát.`;
+  }
+}
+
+async function api(path, opts) {
+  const r = await fetch(`${API}/utvonal-naplo${path}`, opts);
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || r.status);
+  return d;
+}
+
+async function load() {
+  try {
+    state = await api('');
+    groups = state.items;
+    document.getElementById('info').textContent = `${state.count} bejegyzés — ${state.source} → utvonal-naplo.json`;
+    render(); renderStatus();
+  } catch (e) {
+    document.getElementById('info').textContent = 'Hiba: ' + e.message;
+  }
+}
+
+async function saveEdit(i, btn) {
+  btn.disabled = true;
+  try {
+    const d = await api(`/${groups[i].id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: document.getElementById('edit-path').value,
+                             note: document.getElementById('edit-note').value }),
+    });
+    groups[i] = d.item; editingId = null;
+    render(); renderStatus();
+  } catch (e) {
+    alert('Mentés sikertelen: ' + e.message); btn.disabled = false;
+  }
+}
+
+document.getElementById('content').addEventListener('click', ev => {
+  const btn = ev.target.closest('button');
+  if (!btn) return;
+  if (btn.classList.contains('copy-btn')) return copyToClipboard(groups[+btn.dataset.i].cd, btn);
+  if (btn.dataset.act === 'edit') { editingId = groups[+btn.dataset.i].id; render(); document.getElementById('edit-note').focus(); }
+  if (btn.dataset.act === 'cancel') { editingId = null; render(); }
+  if (btn.dataset.act === 'save') saveEdit(+btn.dataset.i, btn);
+});
+document.getElementById('q').addEventListener('input', render);
+
+document.getElementById('writeback-btn').addEventListener('click', async ev => {
+  const n = groups.filter(g => g.dirty).length;
+  if (!confirm(`${n} módosítás visszaírása az utvonal-naplo.txt-be? Előtte biztonsági másolat készül.`)) return;
+  ev.target.disabled = true;
+  try {
+    const d = await api('/writeback', { method: 'POST' });
+    alert(`Visszaírva (${d.count} bejegyzés). Biztonsági másolat: ${d.backup}`);
+    await load();
+  } catch (e) {
+    alert('Visszaírás sikertelen: ' + e.message); renderStatus();
+  }
+});
+
+document.getElementById('sync-done-btn').addEventListener('click', async () => {
+  try { await api('/sync-done', { method: 'POST' }); state.sync_pending = false; renderStatus(); }
+  catch (e) { alert('Hiba: ' + e.message); }
+});
+
+load();
+</script>
+</body>
+</html>

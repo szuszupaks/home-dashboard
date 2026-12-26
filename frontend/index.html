@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home Dashboard</title>
+  <link rel="stylesheet" href="style.css?v=19" />
+  <script src="config.js"></script>
+  <script src="i18n-en.js?v=1"></script>
+  <script src="i18n.js?v=1"></script>
+</head>
+<body>
+
+  <!-- ── HEADER ─────────────────────────────────────────────── -->
+  <header id="app-header">
+    <div class="header-left">
+      <span class="app-title">Home Dashboard</span>
+    </div>
+    <nav class="header-nav">
+      <!-- Képek tab — kattintásra megnyitja/bezárja az oldalsávot -->
+      <button class="nav-tab" id="sidebar-toggle" onclick="showSurface('gallery')">🖼 Képek</button>
+      <a href="jsoneditor.html" class="nav-tab" id="nav-html">🔗 HTML</a>
+      <button class="nav-tab" id="btn-parancsok" onclick="showSurface('scripts')">⌨ Parancsok</button>
+      <button class="nav-tab" id="btn-utvonalak" onclick="showSurface('paths')">📁 Útvonalak</button>
+      <button class="nav-tab" id="btn-adatok" onclick="showSurface('adatok')">📄 Adatok</button>
+      <button class="nav-tab" id="btn-rustdesk" onclick="showSurface('rustdesk')">🖥 RustDesk</button>
+      <button class="nav-tab" id="btn-programok" onclick="showSurface('programok')">📦 Telepített Programok</button>
+    </nav>
+    <div class="header-right">
+      <div id="weather-widget" data-weather="47.4979,19.0402" data-weather-refresh="15"></div>
+      <button id="admin-open-btn" title="Admin beállítások">⚙</button>
+    </div>
+  </header>
+
+  <!-- ── FŐOLDAL KÁRTYÁK ──────────────────────────────────── -->
+  <div id="home-view">
+    <div class="home-hero">
+      <h1 class="home-title">Home Dashboard</h1>
+      <p class="home-sub">Válassz az alábbi menüpontok közül</p>
+    </div>
+    <div class="home-cards">
+      <div class="home-card" onclick="showSurface('gallery')">
+        <div class="home-card-icon">🖼</div>
+        <div class="home-card-body">
+          <div class="home-card-title">Képek</div>
+          <div class="home-card-desc">Képgaléria böngészése könyvtárstruktúra alapján.</div>
+        </div>
+        <div class="home-card-link">Megnyitás →</div>
+      </div>
+      <a class="home-card" href="jsoneditor.html">
+        <div class="home-card-icon">🔗</div>
+        <div class="home-card-body">
+          <div class="home-card-title">HTML</div>
+          <div class="home-card-desc">JSON könyvjelző adatbázis szerkesztése és keresése.</div>
+        </div>
+        <div class="home-card-link">Megnyitás →</div>
+      </a>
+      <div class="home-card" onclick="showSurface('scripts')">
+        <div class="home-card-icon">⌨</div>
+        <div class="home-card-body">
+          <div class="home-card-title">Parancsok</div>
+          <div class="home-card-desc">Mac és Windows script fájlok kezelése és szerkesztése.</div>
+        </div>
+        <div class="home-card-link">Megnyitás →</div>
+      </div>
+      <div class="home-card" onclick="showSurface('paths')">
+        <div class="home-card-icon">📁</div>
+        <div class="home-card-body">
+          <div class="home-card-title">Útvonalak</div>
+          <div class="home-card-desc">Mac, NAS és Windows elérési utak nyilvántartása.</div>
+        </div>
+        <div class="home-card-link">Megnyitás →</div>
+      </div>
+      <div class="home-card" onclick="showSurface('adatok')">
+        <div class="home-card-icon">📄</div>
+        <div class="home-card-body">
+          <div class="home-card-title">Adatok</div>
+          <div class="home-card-desc">Txt, Markdown, Mermaid és HTML fájlok megtekintése szintax kiemeléssel.</div>
+        </div>
+        <div class="home-card-link">Megnyitás →</div>
+      </div>
+      <div class="home-card" onclick="showSurface('rustdesk')">
+        <div class="home-card-icon">🖥</div>
+        <div class="home-card-body">
+          <div class="home-card-title">RustDesk</div>
+          <div class="home-card-desc">Gépek nyilvántartása, ID másolás, ping és Wake-on-LAN.</div>
+        </div>
+        <div class="home-card-link">Megnyitás →</div>
+      </div>
+      <div class="home-card" onclick="showSurface('programok')">
+        <div class="home-card-icon">📦</div>
+        <div class="home-card-body">
+          <div class="home-card-title">Telepített Programok</div>
+          <div class="home-card-desc">Mac, NAS és Windows telepített programok nyilvántartása.</div>
+        </div>
+        <div class="home-card-link">Megnyitás →</div>
+      </div>
+      <a class="home-card" href="billentyuzet.html">
+        <div class="home-card-icon">⌨️</div>
+        <div class="home-card-body">
+          <div class="home-card-title">Billentyűzet</div>
+          <div class="home-card-desc">Virtuális Mac magyar billentyűzet (Alap, Shift, Option, Shift+Option, Command).</div>
+        </div>
+        <div class="home-card-link">Megnyitás →</div>
+      </a>
+      <a class="home-card" href="mac-szimulator/index.html">
+        <div class="home-card-icon">🧪</div>
+        <div class="home-card-body">
+          <div class="home-card-title">Mac parancs szimulátor</div>
+          <div class="home-card-desc">macOS-parancsok kipróbálása élő előnézettel, .sh script készítése; Antigravity és Claude Code gyakorló.</div>
+        </div>
+        <div class="home-card-link">Megnyitás →</div>
+      </a>
+      <a class="home-card" href="utvonal-naplo.html">
+        <div class="home-card-icon">🧭</div>
+        <div class="home-card-body">
+          <div class="home-card-title">Útvonal-napló</div>
+          <div class="home-card-desc">Az utvonal-naplo.txt útvonalai kártyánként, „cd” másoló gombbal.</div>
+        </div>
+        <div class="home-card-link">Megnyitás →</div>
+      </a>
+      <!-- Dátum/Idő kártya -->
+      <div class="home-card home-card-dt" id="datetime-card" onclick="copyDatetime()" title="Kattints a másoláshoz">
+        <div class="home-card-icon">🕐</div>
+        <div class="home-card-body">
+          <div class="home-card-title">Dátum / Idő</div>
+          <div class="home-dt-value" id="datetime-display">–</div>
+        </div>
+        <button class="home-dt-copy-btn" id="datetime-copy-btn" onclick="event.stopPropagation(); copyDatetime()">📋 Másolás</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FŐ LAYOUT ──────────────────────────────────────────── -->
+  <div id="app-layout" class="hidden">
+
+    <!-- ── KÉPEK KATEGÓRIA SÁV (felül, nyitható) ────────────── -->
+    <nav id="sidebar">
+      <div id="sidebar-inner">
+        <div id="menu-container">
+          <!-- JS tölti fel a kategória pilleket -->
+          <div class="menu-loading">Betöltés...</div>
+        </div>
+
+        <!-- Betűméret + eszközök jobbra -->
+        <div id="sidebar-tools">
+          <button class="font-btn" id="zoom-in-btn"    title="Nagyítás">A+</button>
+          <button class="font-btn" id="zoom-out-btn"   title="Kicsinyítés">A−</button>
+          <button class="font-btn" id="zoom-reset-btn" title="Alapméret">A</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ── TARTALOM (képek) ──────────────────────────────────── -->
+    <main id="content-area">
+
+      <!-- Üdvözlő képernyő -->
+      <div id="welcome-screen">
+        <div class="welcome-inner">
+          <div class="welcome-icon">🖼</div>
+          <h2>Válassz egy kategóriát a képek megjelenítéséhez</h2>
+          <p>Kattints a 🖼 Képek menüre fent, és válassz egy kategóriát.</p>
+        </div>
+      </div>
+
+      <!-- Kép galéria fejléc -->
+      <div id="gallery-header" class="hidden">
+        <div class="gallery-title-row">
+          <button id="gallery-back-btn" class="back-btn" onclick="showSurface('home')">← Főmenü</button>
+          <h2 id="gallery-title"></h2>
+          <span id="gallery-stats"></span>
+        </div>
+        <div class="gallery-toolbar">
+          <button id="mark-all-read-btn" title="Mind olvasottnak jelöl">✓ Mind olvasott</button>
+          <button id="reset-read-btn" title="Olvasatlanra állít">↺ Olvasatlan</button>
+          <label class="toggle-label">
+            <input type="checkbox" id="show-unread-only" />
+            Csak olvasatlan
+          </label>
+        </div>
+      </div>
+
+      <!-- Kép rács -->
+      <div id="image-grid" class="hidden"></div>
+
+      <!-- Lightbox -->
+      <div id="lightbox" class="hidden">
+        <button id="lightbox-close">✕</button>
+        <button id="lightbox-prev">‹</button>
+        <div id="lightbox-content">
+          <img id="lightbox-img" src="" alt="" />
+          <div id="lightbox-info">
+            <span id="lightbox-filename"></span>
+            <span id="lightbox-counter"></span>
+            <span id="lightbox-read-status"></span>
+          </div>
+        </div>
+        <button id="lightbox-next">›</button>
+      </div>
+
+    </main>
+
+  </div><!-- /#app-layout -->
+
+  <!-- ── PARANCSOK MODUL ──────────────────────────────────── -->
+  <div id="parancsok-view" class="hidden module-view">
+    <div class="mod-topbar">
+      <button class="back-btn" onclick="showSurface('home')">← Főmenü</button>
+      <span class="mod-topbar-title">⌨ Parancsok</span>
+    </div>
+    <div id="scripts-layout">
+
+      <nav id="scripts-sidebar">
+        <div class="mod-sidebar-header">
+          <div class="mod-sidebar-title">Parancsok</div>
+          <div class="mod-search">
+            <span class="mod-search-icon">🔍</span>
+            <input type="text" id="script-search-input" placeholder="Keresés..." />
+          </div>
+        </div>
+        <div id="scripts-list"></div>
+        <div class="mod-sidebar-footer">
+          <button class="mod-btn mod-btn-success mod-btn-sm" id="new-script-btn" style="width:100%">＋ Új script</button>
+        </div>
+      </nav>
+
+      <div id="scripts-content">
+        <div id="script-welcome" class="mod-welcome">
+          <div class="welcome-inner">
+            <div class="welcome-icon">⌨</div>
+            <h2>Válassz egy scriptet a bal listából</h2>
+            <p>Vagy hozz létre újat a ＋ gombbal.</p>
+          </div>
+        </div>
+        <div id="script-editor-view" class="hidden">
+          <div class="script-editor-header">
+            <div class="script-title-wrap">
+              <span id="script-badge" class="script-badge badge-mac">Mac</span>
+              <input type="text" id="script-name-input" placeholder="Script neve..." />
+            </div>
+            <span class="script-meta" id="script-meta">Módosítva: —</span>
+            <span class="script-id-display" id="script-id-display">#000</span>
+          </div>
+          <div class="script-split">
+            <div class="code-pane">
+              <div class="pane-header" style="background:#1c1e2a;">
+                <span>Script</span>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <select class="lang-select" id="lang-select">
+                    <option value="bash">bash</option>
+                    <option value="powershell">powershell</option>
+                    <option value="python">python</option>
+                    <option value="javascript">javascript</option>
+                    <option value="shell">shell</option>
+                    <option value="plaintext">text</option>
+                  </select>
+                  <button class="pane-mode-btn active" id="code-edit-btn">Szerkesztés</button>
+                  <button class="pane-mode-btn" id="code-view-btn">Highlight</button>
+                </div>
+              </div>
+              <div id="script-file-tabs" class="script-file-tabs hidden"></div>
+              <textarea id="code-textarea" placeholder="# Ide írd a scriptet..."></textarea>
+              <pre id="code-display" class="hidden"><code id="code-highlighted"></code></pre>
+            </div>
+            <div class="desc-pane">
+              <div class="pane-header">
+                <span>Leírás</span>
+                <button class="pane-mode-btn active" id="desc-edit-btn">Szerkesztés</button>
+              </div>
+              <textarea id="desc-textarea" placeholder="Rövid leírás — mit csinál ez a script?"></textarea>
+              <div id="desc-display" class="hidden"></div>
+            </div>
+          </div>
+          <div class="script-files-section">
+            <div class="pane-header" style="background:#1c1e2a;margin-bottom:6px;">
+              <span>Fájlok</span>
+            </div>
+            <div class="script-file-rows">
+              <div class="kartya-file-row">
+                <div class="form-row"><label>Fájl neve 1</label><input type="text" id="edit-file1-name" placeholder="file.sh" /></div>
+                <div class="form-row"><label>Útvonal 1</label><div class="path-input-group"><input type="text" id="edit-file1-path" placeholder="/path/to/file" /><button type="button" class="browse-path-btn" onclick="openBrowseModal('edit-file1-path','edit-file1-name')" title="Tallózás">📂</button></div></div>
+              </div>
+              <div class="kartya-file-row">
+                <div class="form-row"><label>Fájl neve 2</label><input type="text" id="edit-file2-name" placeholder="" /></div>
+                <div class="form-row"><label>Útvonal 2</label><div class="path-input-group"><input type="text" id="edit-file2-path" placeholder="" /><button type="button" class="browse-path-btn" onclick="openBrowseModal('edit-file2-path','edit-file2-name')" title="Tallózás">📂</button></div></div>
+              </div>
+              <div class="kartya-file-row">
+                <div class="form-row"><label>Fájl neve 3</label><input type="text" id="edit-file3-name" placeholder="" /></div>
+                <div class="form-row"><label>Útvonal 3</label><div class="path-input-group"><input type="text" id="edit-file3-path" placeholder="" /><button type="button" class="browse-path-btn" onclick="openBrowseModal('edit-file3-path','edit-file3-name')" title="Tallózás">📂</button></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="script-editor-footer">
+            <button class="mod-btn mod-btn-primary mod-btn-sm" id="save-script-btn">💾 Mentés</button>
+            <button class="mod-btn mod-btn-ghost mod-btn-sm" id="copy-script-btn">📋 Másolás</button>
+            <button class="mod-btn mod-btn-danger mod-btn-sm" id="delete-script-btn">🗑 Törlés</button>
+            <span class="saved-indicator" id="script-saved-indicator">✓ Mentve</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── ÚJ SCRIPT MODÁL (kartya formátum) ────────────────── -->
+    <div class="modal-bg" id="new-script-modal">
+      <div class="modal modal-kartya">
+        <h2>＋ Új kártya</h2>
+
+        <fieldset class="kartya-fieldset">
+          <legend>Kártya alapadatok</legend>
+          <div class="form-row">
+            <label>Kártya neve</label>
+            <input type="text" id="ns-name" placeholder="Kártya neve..." />
+          </div>
+          <div class="kartya-row2">
+            <div class="form-row">
+              <label>Csoport</label>
+              <select id="ns-group">
+                <option value="Mac-Script">🍎 Mac-Script</option>
+                <option value="Win-Script">🪟 Win-Script</option>
+                <option value="Munka-Script">💼 Munka-Script</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Nyelv</label>
+              <select id="ns-lang">
+                <option value="bash">bash</option>
+                <option value="powershell">powershell</option>
+                <option value="python">python</option>
+                <option value="javascript">javascript</option>
+                <option value="plaintext">text</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="kartya-fieldset">
+          <legend>Típusok</legend>
+          <div class="kartya-row3">
+            <div class="form-row">
+              <label>Típus 1</label>
+              <input type="text" id="ns-tipus1" placeholder="pl. backup..." />
+            </div>
+            <div class="form-row">
+              <label>Típus 2</label>
+              <input type="text" id="ns-tipus2" placeholder="" />
+            </div>
+            <div class="form-row">
+              <label>Típus 3</label>
+              <input type="text" id="ns-tipus3" placeholder="" />
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="kartya-fieldset">
+          <legend>Fájl adatok</legend>
+          <div class="kartya-file-row">
+            <div class="form-row"><label>Fájl neve 1</label><input type="text" id="ns-file1-name" placeholder="file.sh" /></div>
+            <div class="form-row"><label>Útvonal 1</label><div class="path-input-group"><input type="text" id="ns-file1-path" placeholder="/path/to/file" /><button type="button" class="browse-path-btn" onclick="openBrowseModal('ns-file1-path','ns-file1-name')" title="Tallózás">📂</button></div></div>
+          </div>
+          <div class="kartya-file-row">
+            <div class="form-row"><label>Fájl neve 2</label><input type="text" id="ns-file2-name" placeholder="" /></div>
+            <div class="form-row"><label>Útvonal 2</label><div class="path-input-group"><input type="text" id="ns-file2-path" placeholder="" /><button type="button" class="browse-path-btn" onclick="openBrowseModal('ns-file2-path','ns-file2-name')" title="Tallózás">📂</button></div></div>
+          </div>
+          <div class="kartya-file-row">
+            <div class="form-row"><label>Fájl neve 3</label><input type="text" id="ns-file3-name" placeholder="" /></div>
+            <div class="form-row"><label>Útvonal 3</label><div class="path-input-group"><input type="text" id="ns-file3-path" placeholder="" /><button type="button" class="browse-path-btn" onclick="openBrowseModal('ns-file3-path','ns-file3-name')" title="Tallózás">📂</button></div></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="kartya-fieldset">
+          <legend>Megjegyzés</legend>
+          <div class="form-row">
+            <textarea id="ns-desc" placeholder="Mit csinál ez a kártya?"></textarea>
+          </div>
+        </fieldset>
+
+        <div class="modal-actions">
+          <button class="mod-btn mod-btn-ghost mod-btn-sm" id="cancel-new-script">Mégse</button>
+          <button class="mod-btn mod-btn-success mod-btn-sm" id="create-script-btn">Létrehozás</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ÚTVONALAK MODUL ───────────────────────────────────── -->
+  <div id="utvonalak-view" class="hidden module-view">
+    <div class="mod-topbar">
+      <button class="back-btn" onclick="showSurface('home')">← Főmenü</button>
+      <span class="mod-topbar-title">📁 Útvonalak</span>
+    </div>
+    <div id="paths-layout">
+
+      <nav id="paths-sidebar">
+        <div class="mod-sidebar-header">
+          <div class="mod-sidebar-title">Útvonalak</div>
+          <div class="mod-search">
+            <span class="mod-search-icon">🔍</span>
+            <input type="text" id="path-search-input" placeholder="Keresés..." />
+          </div>
+        </div>
+        <div id="paths-list"></div>
+        <div class="mod-sidebar-footer">
+          <button class="mod-btn mod-btn-success mod-btn-sm" id="new-path-btn" style="width:100%">＋ Új útvonal</button>
+        </div>
+      </nav>
+
+      <div id="paths-content">
+        <div id="path-welcome" class="mod-welcome">
+          <div class="welcome-inner">
+            <div class="welcome-icon">📁</div>
+            <h2>Válassz egy útvonalat a bal listából</h2>
+            <p>Vagy hozz létre újat a ＋ gombbal.</p>
+          </div>
+        </div>
+        <div id="path-editor-view" class="hidden">
+          <div class="path-editor-header">
+            <span id="path-system-badge" class="path-system-badge badge-mac2">Mac</span>
+            <input type="text" id="path-name-input" placeholder="Útvonal neve..." />
+            <span class="path-meta" id="path-meta">Módosítva: —</span>
+            <span class="path-id-display" id="path-id-display">#000</span>
+          </div>
+          <div class="path-body">
+            <div class="path-field-block">
+              <div class="path-field-label">
+                <span>📍 Elérési út</span>
+                <div class="path-action-btns">
+                  <button class="path-action-btn" id="finder-btn">🔍 Megnyitás Finderben</button>
+                  <button class="path-action-btn" id="copy-path-btn">📋 Másolás</button>
+                </div>
+              </div>
+              <input type="text" class="path-value-input" id="path-value-input" placeholder="/Volumes/..." />
+            </div>
+            <div class="path-field-block">
+              <div class="path-field-label"><span>📝 Megjegyzés</span></div>
+              <textarea class="note-textarea" id="path-note-input" placeholder="Megjegyzés..."></textarea>
+            </div>
+            <div class="path-field-block">
+              <div class="path-field-label"><span>🏷 Címkék</span></div>
+              <div class="tags-wrap" id="path-tags-wrap">
+                <input type="text" class="tag-add-input" id="tag-add-input" placeholder="＋ Címke" />
+              </div>
+            </div>
+          </div>
+          <div class="path-editor-footer">
+            <button class="mod-btn mod-btn-primary mod-btn-sm" id="save-path-btn">💾 Mentés</button>
+            <button class="mod-btn mod-btn-ghost mod-btn-sm" id="copy-path-val-btn">📋 Másolás</button>
+            <button class="mod-btn mod-btn-danger mod-btn-sm" id="delete-path-btn">🗑 Törlés</button>
+            <span class="saved-indicator" id="path-saved-indicator">✓ Mentve</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── ÚJ ÚTVONAL MODÁL ──────────────────────────────────── -->
+    <div class="modal-bg" id="new-path-modal">
+      <div class="modal">
+        <h2>📁 Új útvonal</h2>
+        <div class="form-row">
+          <label>Név</label>
+          <input type="text" id="np-name" placeholder="pl. NAS Backup mappa" />
+        </div>
+        <div class="form-row">
+          <label>Rendszer</label>
+          <select id="np-group">
+            <option value="Mac">🍎 Mac</option>
+            <option value="NAS">🏠 NAS</option>
+            <option value="Windows">🪟 Windows</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Elérési út</label>
+          <input type="text" id="np-path" placeholder="/Volumes/... vagy \\NAS\..." />
+        </div>
+        <div class="form-row">
+          <label>Megjegyzés</label>
+          <textarea id="np-note" placeholder="Mire való ez az útvonal?"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="mod-btn mod-btn-ghost mod-btn-sm" id="cancel-new-path">Mégse</button>
+          <button class="mod-btn mod-btn-success mod-btn-sm" id="create-path-btn">Létrehozás</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TELEPÍTETT PROGRAMOK MODUL ────────────────────────── -->
+  <div id="programok-view" class="hidden module-view">
+    <div class="mod-topbar">
+      <button class="back-btn" onclick="showSurface('home')">← Főmenü</button>
+      <span class="mod-topbar-title">📦 Telepített Programok</span>
+    </div>
+    <div id="programs-layout">
+
+      <nav id="programs-sidebar">
+        <div class="mod-sidebar-header">
+          <div class="mod-sidebar-title">Telepített Programok</div>
+          <div class="mod-search">
+            <span class="mod-search-icon">🔍</span>
+            <input type="text" id="program-search-input" placeholder="Keresés..." />
+          </div>
+        </div>
+        <div id="programs-list"></div>
+        <div class="mod-sidebar-footer">
+          <button class="mod-btn mod-btn-success mod-btn-sm" id="new-program-btn" style="width:100%">＋ Új program</button>
+        </div>
+      </nav>
+
+      <div id="programs-content">
+        <div id="program-welcome" class="mod-welcome">
+          <div class="welcome-inner">
+            <div class="welcome-icon">📦</div>
+            <h2>Válassz egy programot a bal listából</h2>
+            <p>Vagy hozz létre újat a ＋ gombbal.</p>
+          </div>
+        </div>
+        <div id="program-editor-view" class="hidden">
+          <div class="path-editor-header">
+            <span id="program-system-badge" class="path-system-badge badge-mac2">Mac</span>
+            <input type="text" id="program-name-input" placeholder="Program neve..." />
+            <span class="path-meta" id="program-meta">Módosítva: —</span>
+            <span class="path-id-display" id="program-id-display">#000</span>
+          </div>
+          <div class="path-body">
+            <div class="path-field-block">
+              <div class="path-field-label"><span>🖼 Kép</span></div>
+              <img id="program-image-preview" class="hidden" style="max-width:120px;max-height:120px;border-radius:8px;object-fit:cover;display:block;margin-bottom:8px;" />
+              <div class="path-action-btns">
+                <label class="path-action-btn" style="cursor:pointer;">
+                  📁 Kép feltöltése
+                  <input type="file" id="program-image-input" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none;" />
+                </label>
+                <button class="path-action-btn hidden" id="program-image-remove-btn">🗑 Kép törlése</button>
+              </div>
+            </div>
+            <div class="path-field-block">
+              <div class="path-field-label">
+                <span>📍 Telepítési útvonal</span>
+                <div class="path-action-btns">
+                  <button class="path-action-btn" id="copy-program-btn">📋 Másolás</button>
+                </div>
+              </div>
+              <input type="text" class="path-value-input" id="program-value-input" placeholder="/Applications/... vagy C:\Program Files\..." />
+            </div>
+            <div class="path-field-block">
+              <div class="path-field-label"><span>📝 Megjegyzés</span></div>
+              <textarea class="note-textarea" id="program-note-input" placeholder="Megjegyzés..."></textarea>
+            </div>
+            <div class="path-field-block">
+              <div class="path-field-label"><span>🏷 Címkék</span></div>
+              <div class="tags-wrap" id="program-tags-wrap">
+                <input type="text" class="tag-add-input" id="program-tag-add-input" placeholder="＋ Címke" />
+              </div>
+            </div>
+          </div>
+          <div class="path-editor-footer">
+            <button class="mod-btn mod-btn-primary mod-btn-sm" id="save-program-btn">💾 Mentés</button>
+            <button class="mod-btn mod-btn-ghost mod-btn-sm" id="copy-program-val-btn">📋 Másolás</button>
+            <button class="mod-btn mod-btn-danger mod-btn-sm" id="delete-program-btn">🗑 Törlés</button>
+            <span class="saved-indicator" id="program-saved-indicator">✓ Mentve</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── ÚJ PROGRAM MODÁL ──────────────────────────────────── -->
+    <div class="modal-bg" id="new-program-modal">
+      <div class="modal">
+        <h2>📦 Új program</h2>
+        <div class="form-row">
+          <label>Név</label>
+          <input type="text" id="npr-name" placeholder="pl. Adobe Photoshop" />
+        </div>
+        <div class="form-row">
+          <label>Rendszer</label>
+          <select id="npr-group">
+            <option value="Mac">🍎 Mac</option>
+            <option value="NAS">🏠 NAS</option>
+            <option value="Windows">🪟 Windows</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Telepítési útvonal</label>
+          <input type="text" id="npr-path" placeholder="/Applications/... vagy C:\Program Files\..." />
+        </div>
+        <div class="form-row">
+          <label>Megjegyzés</label>
+          <textarea id="npr-note" placeholder="Mire való ez a program?"></textarea>
+        </div>
+        <div class="form-row">
+          <label>Kép (opcionális)</label>
+          <img id="npr-image-preview" class="hidden" style="max-width:80px;max-height:80px;border-radius:8px;object-fit:cover;display:block;margin-bottom:6px;" />
+          <input type="file" id="npr-image" accept="image/png,image/jpeg,image/gif,image/webp" />
+        </div>
+        <div class="modal-actions">
+          <button class="mod-btn mod-btn-ghost mod-btn-sm" id="cancel-new-program">Mégse</button>
+          <button class="mod-btn mod-btn-success mod-btn-sm" id="create-program-btn">Létrehozás</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ADATOK MODUL ─────────────────────────────────────── -->
+  <div id="adatok-view" class="hidden module-view">
+    <div class="mod-topbar">
+      <button class="back-btn" onclick="showSurface('home')">← Főmenü</button>
+      <span class="mod-topbar-title">📄 Adatok</span>
+    </div>
+    <div id="adatok-layout">
+
+      <nav id="adatok-sidebar">
+        <div class="mod-sidebar-header">
+          <div class="mod-sidebar-title">Fájlok</div>
+          <div class="mod-search">
+            <span class="mod-search-icon">🔍</span>
+            <input type="text" id="adat-search-input" placeholder="Keresés..." />
+          </div>
+        </div>
+        <div id="adatok-list"></div>
+        <div class="mod-sidebar-footer">
+          <button class="mod-btn mod-btn-success mod-btn-sm" id="new-adat-btn" style="width:100%">＋ Új fájl</button>
+        </div>
+      </nav>
+
+      <div id="adatok-content">
+        <div id="adat-welcome" class="mod-welcome">
+          <div class="welcome-inner">
+            <div class="welcome-icon">📄</div>
+            <h2>Válassz egy fájlt a bal listából</h2>
+            <p>Vagy adj hozzá újat a ＋ gombbal.</p>
+          </div>
+        </div>
+        <div id="adat-viewer" class="hidden">
+          <div class="adat-viewer-header">
+            <div class="adat-title-wrap">
+              <span id="adat-type-badge" class="adat-type-badge badge-txt">txt</span>
+              <span class="adat-viewer-name" id="adat-viewer-name">–</span>
+            </div>
+            <div class="adat-viewer-actions">
+              <button class="pane-mode-btn active" id="adat-render-btn">👁 Nézet</button>
+              <button class="pane-mode-btn" id="adat-source-btn">🔤 Forrás</button>
+              <button class="mod-btn mod-btn-ghost mod-btn-sm" id="adat-reload-btn" title="Újratöltés">↺</button>
+              <button class="mod-btn mod-btn-ghost mod-btn-sm" id="adat-copy-btn">📋 Másolás</button>
+              <button class="mod-btn mod-btn-ghost mod-btn-sm" id="adat-edit-entry-btn">✏ Szerkesztés</button>
+              <button class="mod-btn mod-btn-danger mod-btn-sm" id="adat-delete-btn">🗑</button>
+            </div>
+          </div>
+          <div class="adat-path-bar" id="adat-path-bar">–</div>
+          <!-- Renderelt nézet -->
+          <div id="adat-render-view" class="adat-render-view">
+            <div id="adat-markdown-out" class="adat-markdown-out hidden"></div>
+            <div id="adat-mermaid-out" class="adat-mermaid-out hidden"></div>
+            <div id="adat-html-frame-wrap" class="adat-html-frame-wrap hidden">
+              <iframe id="adat-html-frame" sandbox="allow-scripts" class="adat-html-frame"></iframe>
+            </div>
+            <pre id="adat-txt-out" class="adat-txt-out hidden"></pre>
+          </div>
+          <!-- Forrás nézet -->
+          <div id="adat-source-view" class="hidden">
+            <pre class="adat-source-pre"><code id="adat-source-code"></code></pre>
+          </div>
+          <div class="adat-note-bar" id="adat-note-bar"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── ÚJ ADAT MODÁL ─────────────────────────────────────── -->
+    <div class="modal-bg" id="new-adat-modal">
+      <div class="modal">
+        <h2>📄 Új fájl bejegyzés</h2>
+        <div class="form-row">
+          <label>Megnevezés</label>
+          <input type="text" id="na-name" placeholder="pl. README, diagram..." />
+        </div>
+        <div class="form-row">
+          <label>Típus</label>
+          <select id="na-group">
+            <option value="txt">📝 txt</option>
+            <option value="markdown">📘 markdown</option>
+            <option value="mermaid">🔷 mermaid</option>
+            <option value="html">🌐 html</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Fájl útvonala</label>
+          <div class="path-input-group">
+            <input type="text" id="na-path" placeholder="/Volumes/... vagy relatív útvonal" />
+            <button type="button" class="browse-path-btn" onclick="openBrowseModal('na-path',null)" title="Tallózás">📂</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Megjegyzés</label>
+          <textarea id="na-note" placeholder="Rövid leírás..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="mod-btn mod-btn-ghost mod-btn-sm" id="cancel-new-adat">Mégse</button>
+          <button class="mod-btn mod-btn-success mod-btn-sm" id="create-adat-btn">Létrehozás</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ADAT SZERKESZTÉS MODÁL ────────────────────────────── -->
+    <div class="modal-bg" id="edit-adat-modal">
+      <div class="modal">
+        <h2>✏ Bejegyzés szerkesztése</h2>
+        <div class="form-row">
+          <label>Megnevezés</label>
+          <input type="text" id="ea-name" placeholder="pl. README..." />
+        </div>
+        <div class="form-row">
+          <label>Típus</label>
+          <select id="ea-group">
+            <option value="txt">📝 txt</option>
+            <option value="markdown">📘 markdown</option>
+            <option value="mermaid">🔷 mermaid</option>
+            <option value="html">🌐 html</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Fájl útvonala</label>
+          <div class="path-input-group">
+            <input type="text" id="ea-path" placeholder="/Volumes/..." />
+            <button type="button" class="browse-path-btn" onclick="openBrowseModal('ea-path',null)" title="Tallózás">📂</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Megjegyzés</label>
+          <textarea id="ea-note" placeholder="Leírás..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="mod-btn mod-btn-ghost mod-btn-sm" id="cancel-edit-adat">Mégse</button>
+          <button class="mod-btn mod-btn-success mod-btn-sm" id="save-edit-adat-btn">Mentés</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RUSTDESK MODUL ──────────────────────────────────── -->
+  <div id="rustdesk-view" class="hidden module-view">
+    <div class="mod-topbar">
+      <button class="back-btn" onclick="showSurface('home')">← Főmenü</button>
+      <span class="mod-topbar-title">🖥 RustDesk</span>
+      <div class="rd-topbar-actions">
+        <input type="text" id="rd-search" placeholder="🔍 Keresés..." class="rd-search-input" />
+        <button class="mod-btn mod-btn-success mod-btn-sm" id="rd-add-btn">＋ Új gép</button>
+      </div>
+    </div>
+
+    <div id="rd-content">
+      <div id="rd-empty" class="mod-welcome hidden">
+        <div class="welcome-inner">
+          <div class="welcome-icon">🖥</div>
+          <h2>Még nincs gép hozzáadva</h2>
+          <p>Kattints a ＋ Új gép gombra a kezdéshez.</p>
+        </div>
+      </div>
+
+      <div id="rd-table-wrap">
+        <table class="rd-table" id="rd-table">
+          <thead>
+            <tr>
+              <th>Név</th>
+              <th>RustDesk ID</th>
+              <th>Típus</th>
+              <th>Hely</th>
+              <th>IP</th>
+              <th>Státusz</th>
+              <th>Műveletek</th>
+            </tr>
+          </thead>
+          <tbody id="rd-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Új / Szerkesztés modál -->
+    <div class="modal-bg" id="rd-modal">
+      <div class="modal">
+        <h2 id="rd-modal-title">🖥 Új gép</h2>
+        <input type="hidden" id="rd-edit-id" value="" />
+        <div class="form-row">
+          <label>Megnevezés *</label>
+          <input type="text" id="rd-name" placeholder="pl. Otthoni PC" />
+        </div>
+        <div class="form-row">
+          <label>RustDesk ID</label>
+          <input type="text" id="rd-rdid" placeholder="pl. 123456789" />
+        </div>
+        <div class="form-row">
+          <label>Típus</label>
+          <select id="rd-type">
+            <option value="Windows">Windows</option>
+            <option value="Mac">Mac</option>
+            <option value="Linux">Linux</option>
+            <option value="NAS">NAS</option>
+            <option value="Egyéb">Egyéb</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Hely</label>
+          <select id="rd-location">
+            <option value="Otthon">Otthon</option>
+            <option value="Munka">Munka</option>
+            <option value="Család">Család</option>
+            <option value="Egyéb">Egyéb</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>IP cím (ping-hez)</label>
+          <input type="text" id="rd-ip" placeholder="pl. 192.168.1.100" />
+        </div>
+        <div class="form-row">
+          <label>MAC cím (WOL-hoz)</label>
+          <input type="text" id="rd-mac" placeholder="pl. AA:BB:CC:DD:EE:FF" />
+        </div>
+        <div class="form-row">
+          <label>Megjegyzés</label>
+          <textarea id="rd-notes" placeholder="Rövid leírás..."></textarea>
+        </div>
+        <div class="form-row rd-active-row">
+          <label>Aktív</label>
+          <input type="checkbox" id="rd-active" checked />
+        </div>
+        <div class="modal-actions">
+          <button class="mod-btn mod-btn-ghost mod-btn-sm" id="rd-cancel-btn">Mégse</button>
+          <button class="mod-btn mod-btn-success mod-btn-sm" id="rd-save-btn">Mentés</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="mod-toast"></div>
+
+  <!-- ── ADMIN PANEL (modal) ───────────────────────────────── -->
+  <div id="admin-overlay" class="hidden"></div>
+  <div id="admin-panel" class="hidden">
+    <div class="admin-header">
+      <h3>Admin beállítások</h3>
+      <button id="admin-close-btn">✕</button>
+    </div>
+    <div class="admin-body">
+
+      <section class="admin-section">
+        <h4>Megjelenítés</h4>
+        <div class="admin-row">
+          <label>Betűméret (nyitva)</label>
+          <input type="range" id="cfg-font-open" min="12" max="24" step="1" />
+          <span id="cfg-font-open-val">15px</span>
+        </div>
+        <div class="admin-row">
+          <label>Betűméret (becsukva)</label>
+          <input type="range" id="cfg-font-collapsed" min="10" max="18" step="1" />
+          <span id="cfg-font-collapsed-val">13px</span>
+        </div>
+        <div class="admin-row">
+          <label>Zoom szint</label>
+          <input type="range" id="cfg-zoom" min="0.5" max="2.0" step="0.1" />
+          <span id="cfg-zoom-val">1.0×</span>
+        </div>
+        <div class="admin-row">
+          <label>Képek / sor</label>
+          <input type="range" id="cfg-images-row" min="1" max="8" step="1" />
+          <span id="cfg-images-row-val">4</span>
+        </div>
+        <div class="admin-row">
+          <label>Oldalsáv szélessége</label>
+          <input type="range" id="cfg-sidebar-width" min="160" max="400" step="10" />
+          <span id="cfg-sidebar-width-val">260px</span>
+        </div>
+      </section>
+
+      <section class="admin-section">
+        <h4>Téma</h4>
+        <div class="admin-row">
+          <label>Téma</label>
+          <select id="cfg-theme">
+            <option value="dark" selected>Sötét</option>
+            <option value="light">Világos</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="admin-section">
+        <h4>Beolvasás</h4>
+        <div class="admin-row">
+          <label>Fájlnév megjelenítése</label>
+          <input type="checkbox" id="cfg-show-filename" />
+        </div>
+        <div class="admin-row">
+          <label>Olvasott jelvény</label>
+          <input type="checkbox" id="cfg-show-badge" />
+        </div>
+        <div class="admin-row">
+          <label>Auto beolvasás lightboxban</label>
+          <input type="checkbox" id="cfg-auto-read" />
+        </div>
+      </section>
+
+      <section class="admin-section">
+        <h4>Beolvasás napló</h4>
+        <div id="admin-log-stats" class="log-stats"></div>
+        <div class="admin-row">
+          <label>Összes beolvasás törlése</label>
+          <button id="admin-reset-all-log" class="btn-danger">Törlés</button>
+        </div>
+      </section>
+
+    </div>
+    <div class="admin-footer">
+      <button id="admin-save-btn" class="btn-primary">Mentés</button>
+      <button id="admin-cancel-btn">Mégse</button>
+    </div>
+  </div>
+
+  <script src="weather-widget.js"></script>
+  <script src="app.js?v=8"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="app-modules.js?v=19"></script>
+
+  <!-- ── FÁJL TALLÓZÓ MODÁL ──────────────────────────────────── -->
+  <div class="modal-bg" id="file-browse-modal">
+    <div class="modal file-browse-modal-card">
+      <div class="file-browse-header">
+        <span class="file-browse-title">📁 Fájl tallózás</span>
+        <button class="mod-btn mod-btn-ghost mod-btn-sm" onclick="closeBrowseModal()">✕</button>
+      </div>
+      <div class="file-browse-path-bar" id="browse-path-bar">/</div>
+      <div class="file-browse-list" id="browse-list">
+        <div class="browse-loading">Betöltés...</div>
+      </div>
+      <div class="file-browse-footer">
+        <button class="mod-btn mod-btn-primary mod-btn-sm" onclick="selectCurrentBrowseDir()">📁 Ezt a mappát kiválaszt</button>
+        <button class="mod-btn mod-btn-ghost mod-btn-sm" onclick="closeBrowseModal()">Mégse</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,52 @@
+[
+  {
+    "id": 1,
+    "title": "Flask dokumentáció",
+    "url": "https://flask.palletsprojects.com/",
+    "category": "Fejlesztés",
+    "categoryA": "Python",
+    "categoryB": "Web",
+    "showDate": "2026-01-01",
+    "note": "A backend keretrendszere."
+  },
+  {
+    "id": 2,
+    "title": "MDN Web Docs",
+    "url": "https://developer.mozilla.org/",
+    "category": "Fejlesztés",
+    "categoryA": "Web",
+    "categoryB": "",
+    "showDate": "2026-01-01",
+    "note": "HTML, CSS és JavaScript leírások."
+  },
+  {
+    "id": 3,
+    "title": "RustDesk",
+    "url": "https://github.com/rustdesk/rustdesk",
+    "category": "Eszközök",
+    "categoryA": "Távoli elérés",
+    "categoryB": "",
+    "showDate": "2026-01-01",
+    "note": "Nyílt forrású távoli asztal."
+  },
+  {
+    "id": 4,
+    "title": "Open-Meteo",
+    "url": "https://open-meteo.com/",
+    "category": "Eszközök",
+    "categoryA": "Időjárás",
+    "categoryB": "API",
+    "showDate": "2026-01-01",
+    "note": "Az időjárás-modul forrása."
+  },
+  {
+    "id": 5,
+    "title": "Wikipédia",
+    "url": "https://hu.wikipedia.org/",
+    "category": "Olvasnivaló",
+    "categoryA": "",
+    "categoryB": "",
+    "showDate": "2026-01-01",
+    "note": "Szabad enciklopédia."
+  }
+]
