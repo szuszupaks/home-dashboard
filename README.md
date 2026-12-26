@@ -8,6 +8,34 @@ Python/Flask backend, plain HTML/CSS/JavaScript, Docker.
 
 The interface is available in English and Hungarian.
 
+## Screenshots
+
+The pictures show the made-up sample data.
+
+**Home page**
+
+![Home page](docs/screenshots/home-en.webp)
+
+**macOS command simulator**
+
+![macOS command simulator](docs/screenshots/simulator-en.webp)
+
+**Commands**
+
+![Commands](docs/screenshots/scripts-en.webp)
+
+**Image gallery**
+
+![Image gallery](docs/screenshots/gallery-en.webp)
+
+**RustDesk devices**
+
+![RustDesk devices](docs/screenshots/rustdesk-en.webp)
+
+**Hungarian Mac keyboard**
+
+![Hungarian Mac keyboard](docs/screenshots/keyboard-en.webp)
+
 ## Getting started
 
     cp .env.example .env

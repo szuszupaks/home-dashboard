@@ -6,6 +6,34 @@ Saját gépen futó kezdőlap: képgaléria, könyvjelzők, parancsok, elérési
 RustDesk-gépek, magyar Mac-billentyűzet és macOS parancs szimulátor.
 Python/Flask backend, sima HTML/CSS/JavaScript, Docker.
 
+## Képernyőképek
+
+A képeken a kitalált mintaadatok láthatók.
+
+**Kezdőlap**
+
+![Kezdőlap](docs/screenshots/home-hu.webp)
+
+**macOS parancs szimulátor**
+
+![macOS parancs szimulátor](docs/screenshots/simulator-hu.webp)
+
+**Parancsok**
+
+![Parancsok](docs/screenshots/scripts-hu.webp)
+
+**Képgaléria**
+
+![Képgaléria](docs/screenshots/gallery-hu.webp)
+
+**RustDesk-gépek**
+
+![RustDesk-gépek](docs/screenshots/rustdesk-hu.webp)
+
+**Magyar Mac-billentyűzet**
+
+![Magyar Mac-billentyűzet](docs/screenshots/keyboard-hu.webp)
+
 ## Indítás
 
     cp .env.example .env
